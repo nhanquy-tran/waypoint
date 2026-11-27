@@ -1,3 +1,4 @@
+import { validateProfile } from "@waypoint/shared";
 import type { ProfileErrorCode, ProfileField, ValidatedProfile } from "@waypoint/shared";
 
 export type SaveSettingsResult =
@@ -10,15 +11,32 @@ export type DeleteAccountResult =
   | { ok: false; error: "confirm" | "delete_failed" };
 
 export async function saveSettings(
-  _deps: { updateProfile(value: ValidatedProfile): Promise<void> },
-  _input: unknown,
+  deps: { updateProfile(value: ValidatedProfile): Promise<void> },
+  input: unknown,
 ): Promise<SaveSettingsResult> {
-  throw new Error("not implemented");
+  const result = validateProfile(input);
+  if (!result.ok) {
+    return { ok: false, errors: result.errors };
+  }
+  try {
+    await deps.updateProfile(result.value);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "save_failed" };
+  }
 }
 
 export async function deleteAccount(
-  _deps: { deleteMyAccount(confirmation: string): Promise<void> },
-  _confirmation: string,
+  deps: { deleteMyAccount(confirmation: string): Promise<void> },
+  confirmation: string,
 ): Promise<DeleteAccountResult> {
-  throw new Error("not implemented");
+  if (confirmation !== "DELETE") {
+    return { ok: false, error: "confirm" };
+  }
+  try {
+    await deps.deleteMyAccount(confirmation);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "delete_failed" };
+  }
 }
