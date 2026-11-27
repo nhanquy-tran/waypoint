@@ -59,6 +59,23 @@ const en = {
   "settings.deleteButton": "Delete my account permanently",
   "quizChat.fallback":
     "I can't think of a suggestion right now. Try answering with what feels closest to you.",
+  "careerMap.title": "Your career map",
+  "careerMap.rulesNotice":
+    "This map was made without AI, so it is a starting point. Come back later for a fuller map.",
+  "careerMap.subjects": "Subjects to study",
+  "careerMap.technicalSkills": "Technical skills to practise",
+  "careerMap.softSkills": "Soft skills to practise",
+  "careerMap.axis.Analytical": "Analytical",
+  "careerMap.axis.Creative": "Creative",
+  "careerMap.axis.Communication": "Communication",
+  "careerMap.axis.Leadership": "Leadership",
+  "careerMap.axis.Technical": "Technical",
+  "careerMap.axis.Collaboration": "Collaboration",
+  "careerMap.gaps": "Where you and your themes differ most",
+  "careerMap.noGaps":
+    "No gaps to work on right now — you already match your themes.",
+  "careerMap.disclaimer":
+    "These themes are starting points to explore, not predictions.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -121,6 +138,23 @@ const vi: Record<MessageKey, string> = {
   "settings.deleteButton": "Xoá tài khoản vĩnh viễn",
   "quizChat.fallback":
     "Mình chưa nghĩ ra gợi ý ngay bây giờ. Hãy thử chọn câu trả lời gần với cảm nhận của bạn nhất.",
+  "careerMap.title": "Bản đồ nghề nghiệp của bạn",
+  "careerMap.rulesNotice":
+    "Bản đồ này được tạo không dùng AI nên chỉ là điểm khởi đầu. Hãy quay lại sau để có bản đồ đầy đủ hơn.",
+  "careerMap.subjects": "Môn học nên học",
+  "careerMap.technicalSkills": "Kỹ năng kỹ thuật nên rèn",
+  "careerMap.softSkills": "Kỹ năng mềm nên rèn",
+  "careerMap.axis.Analytical": "Phân tích",
+  "careerMap.axis.Creative": "Sáng tạo",
+  "careerMap.axis.Communication": "Giao tiếp",
+  "careerMap.axis.Leadership": "Lãnh đạo",
+  "careerMap.axis.Technical": "Kỹ thuật",
+  "careerMap.axis.Collaboration": "Hợp tác",
+  "careerMap.gaps": "Nơi bạn khác nhiều nhất so với các hướng đi",
+  "careerMap.noGaps":
+    "Hiện không có khoảng cách nào cần cải thiện — bạn đã hợp với các hướng đi của mình.",
+  "careerMap.disclaimer":
+    "Các hướng đi này là điểm khởi đầu để khám phá, không phải lời tiên đoán.",
 };
 
 export const messages = { en, vi };
