@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { studentShape } from "@waypoint/shared";
 import {
   LinkUpView,
@@ -5,8 +6,17 @@ import {
   type LinkupRequest,
   type LinkupTab,
 } from "@/components/linkup-view";
-import type { LinkupMe, Peer } from "@/lib/linkup/suggestions";
+import { readFlash, resultRedirect } from "@/lib/actions/redirects";
+import {
+  answerIntroAction,
+  introAction,
+  linkupProfileAction,
+} from "@/lib/actions/student";
 import { loadStudentContext } from "@/lib/app/student-page";
+import type { LinkupMe, Peer } from "@/lib/linkup/suggestions";
+import { createStudentRepo } from "@/lib/data/student-repo";
+import { createClient } from "@/lib/supabase/server";
+import { asStudentRepoClient } from "@/lib/supabase/repo-client";
 
 type DirectoryPeer = {
   user_id: string;
@@ -28,13 +38,60 @@ type IntroRequest = {
   direction: "sent" | "received";
 };
 
+async function sendIntro(formData: FormData) {
+  "use server";
+  const client = await createClient();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) redirect("/login");
+
+  const repo = createStudentRepo(asStudentRepoClient(client), user.id);
+  const profile = await repo.profile();
+  const locale = profile.ok ? profile.value.language : "en";
+  const result = await introAction(repo, formData, locale);
+  redirect(resultRedirect("/linkup", result));
+}
+
+async function answerIntro(formData: FormData) {
+  "use server";
+  const client = await createClient();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) redirect("/login");
+
+  const repo = createStudentRepo(asStudentRepoClient(client), user.id);
+  const profile = await repo.profile();
+  const locale = profile.ok ? profile.value.language : "en";
+  const result = await answerIntroAction(repo, formData, locale);
+  redirect(resultRedirect("/linkup", result));
+}
+
+async function saveProfile(formData: FormData) {
+  "use server";
+  const client = await createClient();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) redirect("/login");
+
+  const repo = createStudentRepo(asStudentRepoClient(client), user.id);
+  const profile = await repo.profile();
+  const locale = profile.ok ? profile.value.language : "en";
+  const result = await linkupProfileAction(repo, formData, locale);
+  redirect(resultRedirect("/linkup", result));
+}
+
 export default async function LinkupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { repo, locale } = await loadStudentContext();
   const params = await searchParams;
+  const flash = readFlash(params);
+
   const tabParam = typeof params.tab === "string" ? params.tab : "similar";
   const tab: LinkupTab =
     tabParam === "similar" ||
@@ -120,6 +177,10 @@ export default async function LinkupPage({
       peers={peers}
       requests={requestList}
       profile={profile}
+      introAction={sendIntro}
+      answerAction={answerIntro}
+      profileAction={saveProfile}
+      error={flash.error}
     />
   );
 }

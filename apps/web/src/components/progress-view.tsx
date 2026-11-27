@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, t, unlockedAchievements } from "@waypoint/shared";
+import { ACHIEVEMENTS, t, unlockedAchievements, type MessageKey } from "@waypoint/shared";
 import { dailyPrompt } from "../lib/progress/prompt";
 
 export type ProgressViewProps = {
@@ -14,6 +14,12 @@ export type ProgressViewProps = {
   reflections: { body: string; createdAt: string }[];
   counselorNote: { status: "reviewed" | "needs_discussion"; note: string } | null;
   today: Date;
+  action?: (formData: FormData) => void | Promise<void>;
+  error?: string | null;
+};
+
+const ERROR_KEYS: Record<string, MessageKey> = {
+  invalid: "progress.error.invalid",
 };
 
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -36,13 +42,18 @@ export function ProgressView({
   reflections,
   counselorNote,
   today,
+  action,
+  error,
 }: ProgressViewProps) {
   const completion = Math.min(100, Math.max(0, Math.round(completionPercent)));
   const unlocked = unlockedAchievements(counts);
+  const errorKey = error ? (ERROR_KEYS[error] ?? "progress.error.failed") : undefined;
 
   return (
     <div>
       <h1>{t(locale, "progress.title")}</h1>
+
+      {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
 
       <section>
         <p>
@@ -80,11 +91,14 @@ export function ProgressView({
       </section>
 
       <section>
-        <textarea
-          name="body"
-          maxLength={2000}
-          placeholder={dailyPrompt(today, locale)}
-        />
+        <form action={action}>
+          <textarea
+            name="body"
+            maxLength={2000}
+            placeholder={dailyPrompt(today, locale)}
+          />
+          <button type="submit">{t(locale, "progress.save")}</button>
+        </form>
         <p>{t(locale, "progress.private")}</p>
       </section>
 

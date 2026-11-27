@@ -1,6 +1,7 @@
 import {
   QUESTIONS,
   t,
+  type MessageKey,
   type Question,
   type QuizAnswers,
 } from "@waypoint/shared";
@@ -11,6 +12,13 @@ export type QuizViewProps = {
   step: number | "review";
   answers: QuizAnswers;
   chat: { messages: { role: string; text: string }[] };
+  error?: string | null;
+};
+
+const ERROR_KEYS: Record<string, MessageKey> = {
+  invalid: "quiz.error.invalid",
+  save_failed: "quiz.error.save_failed",
+  map_failed: "quiz.error.map_failed",
 };
 
 function answerFor(question: Question, answers: QuizAnswers): string[] {
@@ -87,9 +95,11 @@ function QuestionStep({
 function ReviewStep({
   locale,
   answers,
+  retry,
 }: {
   locale: "en" | "vi";
   answers: QuizAnswers;
+  retry: boolean;
 }) {
   return (
     <section>
@@ -112,7 +122,7 @@ function ReviewStep({
           </ul>
         </section>
       ))}
-      <button type="submit">{t(locale, "quiz.submit")}</button>
+      <button type="submit">{t(locale, retry ? "quiz.retry" : "quiz.submit")}</button>
     </section>
   );
 }
@@ -135,13 +145,16 @@ function ChatPanel({
   );
 }
 
-export function QuizView({ locale, step, answers, chat }: QuizViewProps) {
+export function QuizView({ locale, step, answers, chat, error }: QuizViewProps) {
+  const errorKey = error ? ERROR_KEYS[error] : undefined;
+
   return (
     <div>
+      {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
       {typeof step === "number" ? (
         <QuestionStep locale={locale} step={step} answers={answers} />
       ) : (
-        <ReviewStep locale={locale} answers={answers} />
+        <ReviewStep locale={locale} answers={answers} retry={error === "map_failed"} />
       )}
       <ChatPanel locale={locale} chat={chat} />
     </div>

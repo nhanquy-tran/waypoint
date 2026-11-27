@@ -27,6 +27,10 @@ export type LinkUpViewProps = {
   peers: Peer[];
   requests: LinkupRequest[];
   profile: LinkupProfile;
+  introAction?: (formData: FormData) => void | Promise<void>;
+  answerAction?: (formData: FormData) => void | Promise<void>;
+  profileAction?: (formData: FormData) => void | Promise<void>;
+  error?: string | null;
 };
 
 const TABS: readonly LinkupTab[] = [
@@ -51,6 +55,10 @@ const STATUS_LABELS: Record<LinkupRequest["status"], MessageKey> = {
   declined: "linkup.status.declined",
 };
 
+const ERROR_KEYS: Record<string, MessageKey> = {
+  invalid: "linkup.error.invalid",
+};
+
 function Tabs({ locale, tab }: { locale: "en" | "vi"; tab: LinkupTab }) {
   return (
     <nav>
@@ -72,11 +80,13 @@ function SuggestionList({
   me,
   peers,
   kind,
+  introAction,
 }: {
   locale: "en" | "vi";
   me: LinkupMe;
   peers: Peer[];
   kind: "similar" | "complementary";
+  introAction?: (formData: FormData) => void | Promise<void>;
 }) {
   const ranked = rankSuggestions(me, peers, kind);
 
@@ -107,7 +117,7 @@ function SuggestionList({
             <p>
               {t(locale, "linkup.match")}: {score}
             </p>
-            <form>
+            <form action={introAction}>
               <input type="hidden" name="recipient" value={peer.userId} />
               <input name="topic" maxLength={80} />
               <textarea name="message" maxLength={300} />
@@ -124,10 +134,12 @@ function RequestsList({
   locale,
   tab,
   requests,
+  answerAction,
 }: {
   locale: "en" | "vi";
   tab: "received" | "sent";
   requests: LinkupRequest[];
+  answerAction?: (formData: FormData) => void | Promise<void>;
 }) {
   if (requests.length === 0) {
     return <p>{t(locale, "linkup.noRequests")}</p>;
@@ -144,8 +156,16 @@ function RequestsList({
           {request.status === "accepted" && request.email && <p>{request.email}</p>}
           {tab === "received" && request.status === "pending" && (
             <>
-              <button type="button">{t(locale, "linkup.accept")}</button>
-              <button type="button">{t(locale, "linkup.decline")}</button>
+              <form action={answerAction}>
+                <input type="hidden" name="id" value={request.id} />
+                <input type="hidden" name="accept" value="true" />
+                <button type="submit">{t(locale, "linkup.accept")}</button>
+              </form>
+              <form action={answerAction}>
+                <input type="hidden" name="id" value={request.id} />
+                <input type="hidden" name="accept" value="false" />
+                <button type="submit">{t(locale, "linkup.decline")}</button>
+              </form>
             </>
           )}
         </li>
@@ -157,12 +177,14 @@ function RequestsList({
 function ProfileForm({
   locale,
   profile,
+  profileAction,
 }: {
   locale: "en" | "vi";
   profile: LinkupProfile;
+  profileAction?: (formData: FormData) => void | Promise<void>;
 }) {
   return (
-    <form>
+    <form action={profileAction}>
       <label>
         {t(locale, "linkup.lookingFor")}
         <input name="lookingFor" defaultValue={profile.lookingFor} />
@@ -184,25 +206,43 @@ function ProfileForm({
         {t(locale, "linkup.visible")}
       </label>
       <p>{t(locale, "linkup.privacy")}</p>
+      <button type="submit">{t(locale, "linkup.save")}</button>
     </form>
   );
 }
 
-export function LinkUpView({ locale, tab, me, peers, requests, profile }: LinkUpViewProps) {
+export function LinkUpView({
+  locale,
+  tab,
+  me,
+  peers,
+  requests,
+  profile,
+  introAction,
+  answerAction,
+  profileAction,
+  error,
+}: LinkUpViewProps) {
+  const errorKey = error ? (ERROR_KEYS[error] ?? "linkup.error.failed") : undefined;
+
   return (
     <div>
       <h1>{t(locale, "nav.linkup")}</h1>
       <Tabs locale={locale} tab={tab} />
 
+      {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
+
       {(tab === "similar" || tab === "complementary") && (
-        <SuggestionList locale={locale} me={me} peers={peers} kind={tab} />
+        <SuggestionList locale={locale} me={me} peers={peers} kind={tab} introAction={introAction} />
       )}
 
       {(tab === "received" || tab === "sent") && (
-        <RequestsList locale={locale} tab={tab} requests={requests} />
+        <RequestsList locale={locale} tab={tab} requests={requests} answerAction={answerAction} />
       )}
 
-      {tab === "profile" && <ProfileForm locale={locale} profile={profile} />}
+      {tab === "profile" && (
+        <ProfileForm locale={locale} profile={profile} profileAction={profileAction} />
+      )}
     </div>
   );
 }

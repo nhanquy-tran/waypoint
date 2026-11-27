@@ -21,18 +21,28 @@ const STATUS_LABELS: Record<SavedStatus, MessageKey> = {
   completed: "activities.status.completed",
 };
 
+const ERROR_KEYS: Record<string, MessageKey> = {
+  invalid: "activities.error.invalid",
+  already_saved: "activities.error.already_saved",
+  failed: "activities.error.failed",
+};
+
 export function ActivitiesList({
   locale,
   activities,
   saved,
   tab,
   query,
+  action,
+  error,
 }: {
   locale: "en" | "vi";
   activities: Activity[];
   saved: Record<string, SavedStatus>;
   tab: ActivityTab;
   query: string;
+  action?: (activityId: string, formData: FormData) => void | Promise<void>;
+  error?: string | null;
 }) {
   const counts: Record<ActivityTab, number> = {
     all: activities.length,
@@ -42,6 +52,7 @@ export function ActivitiesList({
   };
 
   const visible = filterActivities(activities, saved, tab, query);
+  const errorKey = error ? ERROR_KEYS[error] : undefined;
 
   return (
     <div>
@@ -52,6 +63,8 @@ export function ActivitiesList({
           </span>
         ))}
       </nav>
+
+      {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
 
       {visible.length === 0 ? (
         <p>{t(locale, "activities.empty")}</p>
@@ -72,9 +85,29 @@ export function ActivitiesList({
                   ))}
                 </ul>
                 {status ? (
-                  <span>{t(locale, STATUS_LABELS[status])}</span>
+                  <>
+                    <span>{t(locale, STATUS_LABELS[status])}</span>
+                    <form action={action?.bind(null, activity.id)}>
+                      <input type="hidden" name="kind" value="status" />
+                      <select name="status" defaultValue={status} aria-label={t(locale, "activities.changeStatus")}>
+                        {(Object.keys(STATUS_LABELS) as (keyof typeof STATUS_LABELS)[]).map((value) => (
+                          <option key={value} value={value}>
+                            {t(locale, STATUS_LABELS[value])}
+                          </option>
+                        ))}
+                      </select>
+                      <button type="submit">{t(locale, "activities.changeStatus")}</button>
+                    </form>
+                    <form action={action?.bind(null, activity.id)}>
+                      <input type="hidden" name="kind" value="remove" />
+                      <button type="submit">{t(locale, "activities.remove")}</button>
+                    </form>
+                  </>
                 ) : (
-                  <button type="button">{t(locale, "activities.save")}</button>
+                  <form action={action?.bind(null, activity.id)}>
+                    <input type="hidden" name="kind" value="save" />
+                    <button type="submit">{t(locale, "activities.save")}</button>
+                  </form>
                 )}
               </li>
             );
