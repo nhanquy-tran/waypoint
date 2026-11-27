@@ -296,7 +296,7 @@ export function createStudentRepo(client: StudentRepoClient, userId: string): St
     },
 
     async saved() {
-      const outcome = await run(() => client.from("saved_activities").select());
+      const outcome = await run(() => client.from("saved_activities").select().eq("user_id", userId));
       if (!outcome.ok) return { ok: false, error: outcome.error };
       const rows = (outcome.data ?? []) as SavedActivityRow[];
       const record: Record<string, SavedStatus> = {};
