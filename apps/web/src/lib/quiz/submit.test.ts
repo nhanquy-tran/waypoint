@@ -85,9 +85,12 @@ describe("submitQuiz", () => {
     const deps = makeDeps();
     // Four interests exceed the maximum of three, so validateAnswers reports
     // too_many and submitQuiz stops before saving or generating.
+    // The scenario gives only "answers with four interests"; drop the note so
+    // the result is exactly the `interests: too_many` the scenario names.
     const input = {
       ...validInput,
       interests: ["coding", "maths", "science", "music"],
+      interestNotes: {},
     };
 
     const result = await submitQuiz(deps, input, "en");
