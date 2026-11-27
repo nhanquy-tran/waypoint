@@ -91,6 +91,18 @@ const en = {
   "activities.status.saved": "Saved",
   "activities.status.inProgress": "In progress",
   "activities.status.completed": "Completed",
+  "dashboard.greeting": "Welcome back,",
+  "dashboard.greetingNoName": "Welcome!",
+  "dashboard.profileNotice": "Complete your profile to see your next steps.",
+  "dashboard.gettingStarted": "Getting started",
+  "dashboard.quickActions": "Quick actions",
+  "dashboard.stats": "Your progress",
+  "dashboard.stat.quizzes": "Quizzes",
+  "dashboard.stat.saved": "Saved",
+  "dashboard.stat.connections": "Connections",
+  "dashboard.stat.achievements": "Achievements",
+  "dashboard.recentAchievements": "Recent achievements",
+  "dashboard.noAchievements": "No achievements yet.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -185,6 +197,18 @@ const vi: Record<MessageKey, string> = {
   "activities.status.saved": "Đã lưu",
   "activities.status.inProgress": "Đang thực hiện",
   "activities.status.completed": "Đã hoàn thành",
+  "dashboard.greeting": "Chào mừng trở lại,",
+  "dashboard.greetingNoName": "Chào mừng!",
+  "dashboard.profileNotice": "Hoàn thiện hồ sơ để xem các bước tiếp theo.",
+  "dashboard.gettingStarted": "Bắt đầu",
+  "dashboard.quickActions": "Thao tác nhanh",
+  "dashboard.stats": "Tiến trình của bạn",
+  "dashboard.stat.quizzes": "Bài trắc nghiệm",
+  "dashboard.stat.saved": "Đã lưu",
+  "dashboard.stat.connections": "Kết nối",
+  "dashboard.stat.achievements": "Thành tích",
+  "dashboard.recentAchievements": "Thành tích gần đây",
+  "dashboard.noAchievements": "Chưa có thành tích nào.",
 };
 
 export const messages = { en, vi };
