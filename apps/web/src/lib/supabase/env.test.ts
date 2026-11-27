@@ -15,4 +15,10 @@ describe("supabaseEnv", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
     expect(() => supabaseEnv()).toThrow(/NEXT_PUBLIC_SUPABASE_URL/);
   });
+
+  it("fails closed when the anon key is missing", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://x.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+    expect(() => supabaseEnv()).toThrow(/NEXT_PUBLIC_SUPABASE_ANON_KEY/);
+  });
 });
