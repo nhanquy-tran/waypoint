@@ -64,6 +64,13 @@ const en = {
   "settings.deleteButton": "Delete my account permanently",
   "quizChat.fallback":
     "I can't think of a suggestion right now. Try answering with what feels closest to you.",
+  "quiz.progress": "Progress",
+  "quiz.next": "Next",
+  "quiz.back": "Back",
+  "quiz.edit": "Edit",
+  "quiz.submit": "Submit",
+  "quiz.chatPrivacy": "Your messages stay private to your account.",
+  "quiz.multiHint": "Choose up to {max}.",
   "careerMap.title": "Your career map",
   "careerMap.rulesNotice":
     "This map was made without AI, so it is a starting point. Come back later for a fuller map.",
@@ -196,6 +203,13 @@ const vi: Record<MessageKey, string> = {
   "settings.deleteButton": "Xoá tài khoản vĩnh viễn",
   "quizChat.fallback":
     "Mình chưa nghĩ ra gợi ý ngay bây giờ. Hãy thử chọn câu trả lời gần với cảm nhận của bạn nhất.",
+  "quiz.progress": "Tiến trình",
+  "quiz.next": "Tiếp tục",
+  "quiz.back": "Quay lại",
+  "quiz.edit": "Sửa",
+  "quiz.submit": "Gửi",
+  "quiz.chatPrivacy": "Tin nhắn của bạn chỉ hiển thị cho chính bạn.",
+  "quiz.multiHint": "Chọn tối đa {max}.",
   "careerMap.title": "Bản đồ nghề nghiệp của bạn",
   "careerMap.rulesNotice":
     "Bản đồ này được tạo không dùng AI nên chỉ là điểm khởi đầu. Hãy quay lại sau để có bản đồ đầy đủ hơn.",

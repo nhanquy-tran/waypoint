@@ -1,0 +1,149 @@
+import {
+  QUESTIONS,
+  t,
+  type Question,
+  type QuizAnswers,
+} from "@waypoint/shared";
+import { canContinue } from "../lib/quiz/steps";
+
+export type QuizViewProps = {
+  locale: "en" | "vi";
+  step: number | "review";
+  answers: QuizAnswers;
+  chat: { messages: { role: string; text: string }[] };
+};
+
+function answerFor(question: Question, answers: QuizAnswers): string[] {
+  switch (question.id) {
+    case "interests":
+      return answers.interests;
+    case "strengths":
+      return answers.strengths;
+    case "values":
+      return answers.values;
+    case "goals":
+      return answers.goals;
+    case "team":
+      return answers.team ? [answers.team] : [];
+    case "style":
+      return answers.style ? [answers.style] : [];
+  }
+}
+
+function QuestionStep({
+  locale,
+  step,
+  answers,
+}: {
+  locale: "en" | "vi";
+  step: number;
+  answers: QuizAnswers;
+}) {
+  const question = QUESTIONS[step];
+  const chosen = answerFor(question, answers);
+
+  return (
+    <section>
+      <p>
+        {t(locale, "quiz.progress")} {step + 1}/6
+      </p>
+      <h1>{question.label[locale]}</h1>
+
+      {question.kind === "multi" && (
+        <p>{t(locale, "quiz.multiHint").replace("{max}", String(question.max))}</p>
+      )}
+
+      {question.options.map((option) => (
+        <label key={option.id}>
+          <input
+            type={question.kind === "multi" ? "checkbox" : "radio"}
+            name={question.kind === "multi" ? option.id : question.id}
+            defaultChecked={chosen.includes(option.id)}
+          />
+          {option.label[locale]}
+        </label>
+      ))}
+
+      {question.id === "interests" &&
+        chosen.map((id) => (
+          <input
+            key={id}
+            type="text"
+            name={`note-${id}`}
+            maxLength={200}
+            defaultValue={answers.interestNotes[id] ?? ""}
+          />
+        ))}
+
+      {step > 0 && <a href="#">{t(locale, "quiz.back")}</a>}
+
+      <button type="button" disabled={!canContinue(question, chosen)}>
+        {t(locale, "quiz.next")}
+      </button>
+    </section>
+  );
+}
+
+function ReviewStep({
+  locale,
+  answers,
+}: {
+  locale: "en" | "vi";
+  answers: QuizAnswers;
+}) {
+  return (
+    <section>
+      {QUESTIONS.map((question) => (
+        <section key={question.id}>
+          <h2>{question.label[locale]}</h2>
+          <a href="#">{t(locale, "quiz.edit")}</a>
+          <ul>
+            {answerFor(question, answers).map((id) => {
+              const option = question.options.find((o) => o.id === id);
+              const note =
+                question.id === "interests" ? answers.interestNotes[id] : undefined;
+              return (
+                <li key={id}>
+                  {option ? option.label[locale] : ""}
+                  {note ? ` — ${note}` : ""}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      <button type="submit">{t(locale, "quiz.submit")}</button>
+    </section>
+  );
+}
+
+function ChatPanel({
+  locale,
+  chat,
+}: {
+  locale: "en" | "vi";
+  chat: { messages: { role: string; text: string }[] };
+}) {
+  return (
+    <section>
+      {chat.messages.map((message) => (
+        <p key={message.text}>{message.text}</p>
+      ))}
+      <input name="message" maxLength={1000} />
+      <p>{t(locale, "quiz.chatPrivacy")}</p>
+    </section>
+  );
+}
+
+export function QuizView({ locale, step, answers, chat }: QuizViewProps) {
+  return (
+    <div>
+      {typeof step === "number" ? (
+        <QuestionStep locale={locale} step={step} answers={answers} />
+      ) : (
+        <ReviewStep locale={locale} answers={answers} />
+      )}
+      <ChatPanel locale={locale} chat={chat} />
+    </div>
+  );
+}
