@@ -1,13 +1,26 @@
 import type { Question } from "@waypoint/shared";
 
-export function toggleOption(
-  _question: Question,
-  _current: string[],
-  _optionId: string,
-): string[] {
-  throw new Error("not implemented");
+function isKnown(question: Question, optionId: string): boolean {
+  return question.options.some((option) => option.id === optionId);
 }
 
-export function canContinue(_question: Question, _current: string[]): boolean {
-  throw new Error("not implemented");
+export function toggleOption(
+  question: Question,
+  current: string[],
+  optionId: string,
+): string[] {
+  if (!isKnown(question, optionId)) return current;
+
+  if (question.kind === "single") return [optionId];
+
+  if (current.includes(optionId)) {
+    return current.filter((id) => id !== optionId);
+  }
+  if (current.length >= question.max) return current;
+  return [...current, optionId];
+}
+
+export function canContinue(question: Question, current: string[]): boolean {
+  const chosen = [...new Set(current.filter((id) => isKnown(question, id)))];
+  return chosen.length >= question.min && chosen.length <= question.max;
 }
