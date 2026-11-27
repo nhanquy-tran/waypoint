@@ -273,6 +273,13 @@ const en = {
   "terms.asis.title": "Pilot service",
   "terms.asis.body":
     "Waypoint is a pilot and is provided as is. We may change or stop parts of it as we learn.",
+  "inspo.title": "People in these fields",
+  "inspo.intro": "See how people in these fields actually live and work.",
+  "inspo.externalNote":
+    "Links open on external sites. Waypoint does not control their content.",
+  "inspo.empty": "No people to show for these themes yet.",
+  "inspo.region.vietnam": "Vietnam",
+  "inspo.region.international": "International",
   "public.updated": "Updated 28/11/2026",
   "public.back": "Back to home",
 } as const;
@@ -551,6 +558,14 @@ const vi: Record<MessageKey, string> = {
   "terms.asis.title": "Dịch vụ thử nghiệm",
   "terms.asis.body":
     "Waypoint đang ở giai đoạn thử nghiệm và được cung cấp nguyên trạng. Chúng tôi có thể thay đổi hoặc ngừng một phần dịch vụ khi học hỏi thêm.",
+  "inspo.title": "Những người làm trong các lĩnh vực này",
+  "inspo.intro":
+    "Xem những người thật làm việc và sống thế nào trong các lĩnh vực này.",
+  "inspo.externalNote":
+    "Các liên kết mở ở trang ngoài. Waypoint không kiểm soát nội dung của các trang đó.",
+  "inspo.empty": "Chưa có ai để giới thiệu cho các hướng đi này.",
+  "inspo.region.vietnam": "Việt Nam",
+  "inspo.region.international": "Quốc tế",
   "public.updated": "Cập nhật 28/11/2026",
   "public.back": "Về trang chủ",
 };
