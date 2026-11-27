@@ -35,13 +35,14 @@ describe("activities", () => {
     );
     expect(second.ok).toBe(true);
 
-    // A signed-in student reads the whole catalogue: two rows, ordered by title.
+    // A signed-in student reads the catalogue, which also holds the seeded examples (#29).
     const read = await attempt(
       db,
       { user: minh.userId },
       "select title from public.activities order by title",
     );
-    expect(read.ok && read.rows).toEqual([{ title: "Art club" }, { title: "Robotics club" }]);
+    const titles = read.ok ? read.rows.map((r) => r.title) : [];
+    expect(titles).toEqual(expect.arrayContaining(["Art club", "Robotics club"]));
 
     // Students cannot write the catalogue.
     const write = await attempt(
