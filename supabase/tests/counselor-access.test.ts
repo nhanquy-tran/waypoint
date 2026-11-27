@@ -154,4 +154,21 @@ describe("counselor access", () => {
     const mapUserIds = maps.ok ? maps.rows.map((r) => r.user_id as string).sort() : [];
     expect(mapUserIds).toEqual([minh.userId]);
   });
+
+  it("staff cannot move their own campus", async () => {
+    const db = await createDb();
+    const hoa = await createUser(db, "Hoa", "counselor");
+    const minh = await createUser(db, "Minh");
+    await setCampus(db, hoa.userId, "Times City");
+
+    const move = await attempt(db, { user: hoa.userId }, "update public.profiles set campus = 'Ocean Park' where id = $1", [hoa.userId]);
+    expect(move.ok).toBe(false);
+    if (!move.ok) expect(move.code).toBe("42501");
+
+    const student = await attempt(db, { user: minh.userId }, "update public.profiles set campus = 'Ocean Park' where id = $1", [minh.userId]);
+    expect(student.ok).toBe(true);
+
+    const server = await attempt(db, "service", "update public.profiles set campus = 'Ocean Park' where id = $1", [hoa.userId]);
+    expect(server.ok).toBe(true);
+  });
 });

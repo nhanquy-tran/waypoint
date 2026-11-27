@@ -37,3 +37,12 @@ File: `supabase/tests/counselor-access.test.ts`
 - **GIVEN** students Minh and Lan on campus `Times City`
 - **WHEN** Minh selects profiles and career maps
 - **THEN** he sees only his own rows
+
+### Requirement: Staff cannot change their own campus
+A counselor, partner or admin SHALL not change the campus on their own profile (SQLSTATE 42501); students MAY change theirs, and the service role SHALL set any user's campus.
+
+#### Scenario: staff cannot move their own campus
+File: `supabase/tests/counselor-access.test.ts`
+- **GIVEN** counselor Hoa on `Times City` and student Minh
+- **WHEN** Hoa sets her campus to `Ocean Park`, Minh sets his campus to `Ocean Park`, and the service role sets Hoa's campus to `Ocean Park`
+- **THEN** Hoa's update fails with SQLSTATE 42501 and the other two succeed

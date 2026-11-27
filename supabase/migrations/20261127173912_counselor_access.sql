@@ -46,3 +46,20 @@ create policy saved_activities_select_campus_counselor on public.saved_activitie
         and p.campus = public.current_campus()
     )
   );
+
+-- Gate fix (review of #36): campus is self-editable for students, and counselor access compares against the
+-- caller's own campus, so staff must not change their own campus; only the server (service role) does.
+-- Security invoker on purpose: current_user is the caller's role inside the trigger.
+create function public.guard_staff_campus() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.campus is distinct from old.campus and old.role <> 'student' and current_user in ('authenticated', 'anon') then
+    raise exception 'staff campus is set by an administrator' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger profiles_guard_staff_campus
+  before update of campus on public.profiles
+  for each row execute function public.guard_staff_campus();
