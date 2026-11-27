@@ -69,7 +69,7 @@ function callSummary(db: Db, as: { user: string } | "anon", grade?: number) {
   const sql =
     grade === undefined
       ? "select public.counselor_cohort_summary() as summary"
-      : `select public.counselor_cohort_summary(${grade}) as summary`;
+      : `select public.counselor_cohort_summary(${grade}::smallint) as summary`;
   return attempt(db, as, sql);
 }
 
