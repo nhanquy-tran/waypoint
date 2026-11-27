@@ -1,0 +1,69 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { guardDecision, isStaffPath, type GuardUser, type UserRole } from "@/lib/auth/guard";
+import { supabaseEnv } from "@/lib/supabase/env";
+
+function isUserRole(value: unknown): value is UserRole {
+  return value === "student" || value === "counselor" || value === "partner" || value === "admin";
+}
+
+export async function proxy(request: NextRequest): Promise<NextResponse> {
+  const path = request.nextUrl.pathname;
+
+  let response = NextResponse.next({ request });
+  let user: GuardUser | null = null;
+
+  try {
+    const { url, anonKey } = supabaseEnv();
+    const supabase = createServerClient(url, anonKey, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookiesToSet, headers) => {
+          for (const { name, value } of cookiesToSet) {
+            request.cookies.set(name, value);
+          }
+          response = NextResponse.next({ request });
+          for (const { name, value, options } of cookiesToSet) {
+            response.cookies.set(name, value, options);
+          }
+          for (const [name, value] of Object.entries(headers)) {
+            response.headers.set(name, value);
+          }
+        },
+      },
+    });
+
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser();
+
+    if (authUser !== null) {
+      if (isStaffPath(path)) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", authUser.id)
+          .maybeSingle();
+        if (profile !== null && isUserRole(profile.role)) {
+          user = { role: profile.role };
+        }
+      } else {
+        user = { role: "student" };
+      }
+    }
+  } catch {
+    // Supabase or environment failure: fall through to the signed-out decision (fail closed).
+    user = null;
+  }
+
+  const decision = guardDecision(path, user);
+  if (decision.action === "allow") {
+    return response;
+  }
+
+  const redirect = NextResponse.redirect(new URL(decision.to, request.url));
+  for (const cookie of response.cookies.getAll()) {
+    redirect.cookies.set(cookie);
+  }
+  return redirect;
+}
