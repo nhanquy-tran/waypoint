@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TASTERS, checkTaster, t } from "@waypoint/shared";
 
 export type TasterViewProps = {
@@ -19,7 +20,7 @@ export function TasterView({
     return (
       <div>
         <p>{t(locale, "try.notFound")}</p>
-        <a href="/try">{t(locale, "try.back")}</a>
+        <Link href="/try">{t(locale, "try.back")}</Link>
       </div>
     );
   }
@@ -28,7 +29,7 @@ export function TasterView({
 
   return (
     <div>
-      <a href="/try">{t(locale, "try.back")}</a>
+      <Link href="/try">{t(locale, "try.back")}</Link>
       <h1>{taster.title[locale]}</h1>
       <p>{taster.read[locale]}</p>
 
@@ -73,7 +74,7 @@ export function TasterView({
 
       <a href="/activities">{t(locale, "try.feel.more")}</a>
       <button type="button">{t(locale, "try.feel.ok")}</button>
-      <a href="/try">{t(locale, "try.feel.no")}</a>
+      <Link href="/try">{t(locale, "try.feel.no")}</Link>
     </div>
   );
 }

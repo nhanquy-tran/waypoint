@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, type Mock } from "vitest";
 import type { QuizAnswers } from "@waypoint/shared";
 import type { StudentRepo } from "../data/student-repo";
 import {
   activityFormAction,
+  answerIntroAction,
   deleteAccountAction,
   introAction,
   linkupProfileAction,
@@ -10,8 +11,6 @@ import {
   saveSettingsAction,
   submitQuizAction,
 } from "./student";
-
-type Mock = ReturnType<typeof vi.fn>;
 
 // The actions talk to StudentRepo, plus the LinkUp write method the pages need.
 type FakeRepo = Record<keyof StudentRepo | "saveLinkupProfile", Mock>;
@@ -170,5 +169,79 @@ describe("student actions", () => {
 
     expect(reflection.ok).toBe(false);
     expect(activity.ok).toBe(false);
+  });
+
+  it("successful writes", async () => {
+    const repo = makeRepo();
+
+    const reflection = await reflectionAction(repo, fd({ body: "Learned a lot" }), "en");
+    expect(reflection).toEqual({ ok: true });
+    expect(repo.addReflection).toHaveBeenCalledWith("Learned a lot", undefined);
+
+    const intro = await introAction(
+      repo,
+      fd({ recipient: "u2", topic: "Maths", message: "Hi" }),
+      "en",
+    );
+    expect(intro).toEqual({ ok: true });
+    expect(repo.sendIntro).toHaveBeenCalledWith("u2", "Maths", "Hi");
+
+    const activity = await activityFormAction(repo, fd({ kind: "save", id: "a1" }), "en");
+    expect(activity).toEqual({ ok: true });
+    expect(repo.saveActivity).toHaveBeenCalledWith("a1");
+  });
+
+  it("answer intro", async () => {
+    const repo = makeRepo();
+
+    const ok = await answerIntroAction(repo, fd({ id: "r1", accept: "true" }), "en");
+    expect(ok).toEqual({ ok: true });
+    expect(repo.answerIntro).toHaveBeenCalledWith("r1", true);
+
+    const bad = await answerIntroAction(repo, fd({ id: "r1", accept: "maybe" }), "en");
+    expect(bad).toEqual({ ok: false, error: "invalid" });
+    expect(repo.answerIntro).toHaveBeenCalledTimes(1);
+
+    const empty = await answerIntroAction(repo, fd({ id: "", accept: "true" }), "en");
+    expect(empty).toEqual({ ok: false, error: "invalid" });
+    expect(repo.answerIntro).toHaveBeenCalledTimes(1);
+  });
+
+  it("settings and delete failures", async () => {
+    const repo = makeRepo();
+    repo.updateProfile.mockResolvedValue({ ok: false, error: "unavailable" });
+
+    const settings = await saveSettingsAction(
+      repo,
+      fd({ displayName: "Minh", campus: "Times City", grade: "10", language: "vi" }),
+      "vi",
+    );
+    expect(settings).toEqual({ ok: false, error: "unavailable" });
+
+    const wrong = await deleteAccountAction(repo, fd({ confirmation: "DELETE ME" }), "en");
+    expect(wrong).toEqual({ ok: false, error: "confirm" });
+    expect(repo.deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it("invalid quiz answers shape", async () => {
+    const repo = makeRepo();
+    const result = await submitQuizAction(
+      repo,
+      fd({
+        answers: JSON.stringify({
+          ...answers,
+          interests: ["coding", "maths", "science", "music"],
+        }),
+      }),
+      "en",
+    );
+
+    expect(result).toEqual({
+      ok: false,
+      error: "invalid",
+      fieldErrors: { interests: "too_many" },
+    });
+    expect(repo.saveQuizAnswers).not.toHaveBeenCalled();
+    expect(repo.consumeQuota).not.toHaveBeenCalled();
   });
 });
