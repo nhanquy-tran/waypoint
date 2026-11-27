@@ -224,6 +224,57 @@ const en = {
   "partner.completion": "Completion",
   "partner.noActivities": "No activities yet.",
   "partner.anonymous": "Counts only — students stay anonymous.",
+  "about.title": "About Waypoint",
+  "about.mission.title": "Our mission",
+  "about.mission.body":
+    "Waypoint helps students in grades 6 to 12 discover what they enjoy, find directions that fit them, and try those directions for real before they commit.",
+  "about.how.title": "How it works",
+  "about.how.body":
+    "Take a short quiz, get a career map, try five-minute subject tasters and activities, reflect on what you learn, and connect with classmates through LinkUp.",
+  "about.contact.title": "Contact us",
+  "about.contact.body": "Questions or feedback? Write to hello@waypoint.example.",
+  "privacy.title": "Privacy",
+  "privacy.collect.title": "What we collect",
+  "privacy.collect.body":
+    "We store your account name and email, campus and grade, quiz answers and chat messages, career maps, saved activities, reflections, and your LinkUp profile and requests. We also count anonymous page views.",
+  "privacy.use.title": "How we use it",
+  "privacy.use.body":
+    "We use this information to run the site, personalise your career map and suggestions, help counselors support students, and improve Waypoint.",
+  "privacy.who.title": "Who can see your data",
+  "privacy.who.body":
+    "You can see your own data. Counselors of your campus can see students of that campus. Other students see your name, campus, grade and LinkUp profile fields, and your email only after you accept an intro request.",
+  "privacy.ai.title": "How we use AI",
+  "privacy.ai.body":
+    "Your quiz answers and chat messages are processed by Claude, an AI model from Anthropic, to write your career map and chat replies. Do not type private details into these prompts.",
+  "privacy.keep.title": "How long we keep it",
+  "privacy.keep.body":
+    "We keep your data until your account is deleted. You can delete your account any time under Settings → Delete my account.",
+  "privacy.rights.title": "Your rights",
+  "privacy.rights.body":
+    "Under Vietnam's Personal Data Protection Law, you can ask to see, correct or delete your data. Contact us below to do so.",
+  "privacy.contact.title": "Contact",
+  "privacy.contact.body": "For privacy questions, write to hello@waypoint.example.",
+  "terms.title": "Terms",
+  "terms.who.title": "Who these terms apply to",
+  "terms.who.body":
+    "These terms apply to everyone who uses Waypoint, including students, parents, counselors, partners and administrators.",
+  "terms.kind.title": "Be kind on LinkUp",
+  "terms.kind.body":
+    "LinkUp is only for real collaboration on school projects and shared interests. No spam, and no harassment of other students.",
+  "terms.ai.title": "AI suggestions",
+  "terms.ai.body":
+    "Career maps and chat suggestions are starting points to explore, not professional or educational advice.",
+  "terms.examples.title": "Example activities",
+  "terms.examples.body":
+    "Activities marked Example are samples. They are not real organisations or events.",
+  "terms.content.title": "Content you add",
+  "terms.content.body":
+    "Keep the content you add respectful and accurate. Do not share others' private information.",
+  "terms.asis.title": "Pilot service",
+  "terms.asis.body":
+    "Waypoint is a pilot and is provided as is. We may change or stop parts of it as we learn.",
+  "public.updated": "Updated 28/11/2026",
+  "public.back": "Back to home",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -451,6 +502,57 @@ const vi: Record<MessageKey, string> = {
   "partner.completion": "Mức hoàn thành",
   "partner.noActivities": "Chưa có hoạt động nào.",
   "partner.anonymous": "Chỉ số liệu — học sinh luôn ẩn danh.",
+  "about.title": "Giới thiệu Waypoint",
+  "about.mission.title": "Sứ mệnh của chúng tôi",
+  "about.mission.body":
+    "Waypoint giúp học sinh từ lớp 6 đến lớp 12 khám phá điều mình thích, tìm hướng đi phù hợp và thử những hướng đi đó trước khi quyết định.",
+  "about.how.title": "Cách hoạt động",
+  "about.how.body":
+    "Làm bài trắc nghiệm ngắn, nhận bản đồ nghề nghiệp, thử các món thử môn học năm phút và hoạt động, ghi lại suy ngẫm, rồi kết nối với bạn cùng lớp qua LinkUp.",
+  "about.contact.title": "Liên hệ",
+  "about.contact.body": "Có câu hỏi hoặc góp ý? Viết thư tới hello@waypoint.example.",
+  "privacy.title": "Quyền riêng tư",
+  "privacy.collect.title": "Chúng tôi thu thập gì",
+  "privacy.collect.body":
+    "Chúng tôi lưu tên và email tài khoản, cơ sở và khối lớp, câu trả lời trắc nghiệm và tin nhắn, bản đồ nghề nghiệp, hoạt động đã lưu, suy ngẫm, cùng hồ sơ và yêu cầu LinkUp. Chúng tôi cũng đếm số lượt xem trang ẩn danh.",
+  "privacy.use.title": "Chúng tôi dùng dữ liệu thế nào",
+  "privacy.use.body":
+    "Chúng tôi dùng thông tin này để vận hành trang, cá nhân hoá bản đồ nghề nghiệp và gợi ý, giúp cố vấn hỗ trợ học sinh và cải thiện Waypoint.",
+  "privacy.who.title": "Ai có thể thấy dữ liệu của bạn",
+  "privacy.who.body":
+    "Bạn thấy dữ liệu của chính mình. Cố vấn của cơ sở bạn thấy học sinh của cơ sở đó. Các bạn khác thấy tên, cơ sở, khối lớp và các mục trong hồ sơ LinkUp của bạn, còn email chỉ hiển thị sau khi bạn chấp nhận lời kết nối.",
+  "privacy.ai.title": "Chúng tôi dùng AI thế nào",
+  "privacy.ai.body":
+    "Câu trả lời trắc nghiệm và tin nhắn của bạn được Claude, một mô hình AI của Anthropic, xử lý để viết bản đồ nghề nghiệp và câu trả lời. Đừng nhập thông tin riêng tư vào các lời nhắc này.",
+  "privacy.keep.title": "Chúng tôi lưu dữ liệu bao lâu",
+  "privacy.keep.body":
+    "Chúng tôi lưu dữ liệu cho đến khi tài khoản của bạn bị xoá. Bạn có thể xoá tài khoản bất cứ lúc nào tại Cài đặt → Xoá tài khoản.",
+  "privacy.rights.title": "Quyền của bạn",
+  "privacy.rights.body":
+    "Theo Luật Bảo vệ dữ liệu cá nhân của Việt Nam, bạn có thể yêu cầu xem, sửa hoặc xoá dữ liệu của mình. Hãy liên hệ với chúng tôi bên dưới.",
+  "privacy.contact.title": "Liên hệ",
+  "privacy.contact.body": "Với câu hỏi về quyền riêng tư, hãy viết thư tới hello@waypoint.example.",
+  "terms.title": "Điều khoản",
+  "terms.who.title": "Điều khoản áp dụng cho ai",
+  "terms.who.body":
+    "Điều khoản này áp dụng cho mọi người dùng Waypoint, gồm học sinh, phụ huynh, cố vấn, đối tác và quản trị viên.",
+  "terms.kind.title": "Hãy tử tế trên LinkUp",
+  "terms.kind.body":
+    "LinkUp chỉ dành cho hợp tác thật trong các dự án trường học và sở thích chung. Không spam và không quấy rối học sinh khác.",
+  "terms.ai.title": "Gợi ý từ AI",
+  "terms.ai.body":
+    "Bản đồ nghề nghiệp và gợi ý trò chuyện là điểm khởi đầu để khám phá, không phải lời khuyên chuyên môn hay giáo dục.",
+  "terms.examples.title": "Hoạt động mẫu",
+  "terms.examples.body":
+    "Hoạt động gắn nhãn Ví dụ chỉ là mẫu. Chúng không phải tổ chức hay sự kiện thật.",
+  "terms.content.title": "Nội dung bạn thêm vào",
+  "terms.content.body":
+    "Giữ nội dung bạn thêm vào lịch sự và chính xác. Đừng chia sẻ thông tin riêng tư của người khác.",
+  "terms.asis.title": "Dịch vụ thử nghiệm",
+  "terms.asis.body":
+    "Waypoint đang ở giai đoạn thử nghiệm và được cung cấp nguyên trạng. Chúng tôi có thể thay đổi hoặc ngừng một phần dịch vụ khi học hỏi thêm.",
+  "public.updated": "Cập nhật 28/11/2026",
+  "public.back": "Về trang chủ",
 };
 
 export const messages = { en, vi };
