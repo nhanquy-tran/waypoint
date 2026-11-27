@@ -58,3 +58,6 @@ Two gate failures, in the order the gate surfaced them.
 - `apps/web/src/lib/actions/student.test.ts`: `successful writes`, `answer intro`, `settings and delete failures`, `invalid quiz answers shape`.
 
 After the fix: 276 tests pass, coverage lines 95.47%, `npm run check:ci` and `npm run build` both pass.
+
+## Scope narrowed at the gate
+The review of PR #145 found that 7 of 8 actions are not called by any page. The change was too large for one build, so the gate narrowed it: this change delivers the tested actions, the page routes with their views, and the settings form. Wiring the other forms and showing action errors after a redirect is #146.

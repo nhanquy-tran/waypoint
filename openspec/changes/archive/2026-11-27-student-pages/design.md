@@ -11,7 +11,7 @@ None new.
   - `activityFormAction`: reads `kind`, `id`, `status`; uses `activityAction` (#63).
   - `reflectionAction`: reads `body` (1–2000 after trimming, else `invalid`) and optional `activityId`; `repo.addReflection`.
   - `introAction`, `answerIntroAction`, `linkupProfileAction`: read their fields, check lengths as in #39 and #38 (topic 1–80, message ≤ 300, looking for ≤ 200, project ≤ 500, at most 8 comma-separated interests and strengths, trimmed, empty dropped) and call the repository.
-- Pages: server components that create the Supabase server client, build the repository for the signed-in user, load what their view needs, choose the locale from the profile language (`en` when unknown) and render the view; forms post to server actions that call the functions above and `redirect` or re-render with errors. The career map page computes `studentShape` from the saved answers and `themeShape` from the map's axes.
+- Pages: server components that create the Supabase server client, build the repository for the signed-in user, load what their view needs, choose the locale from the profile language (`en` when unknown) and render the view; the settings form posts to its server action; the other forms and error display are wired in #146. The career map page computes `studentShape` from the saved answers and `themeShape` from the map's axes.
 
 ## Failure modes
 Repository errors become messages in the student's language; a failed map generation keeps the answers and shows a retry (`map_failed`).
