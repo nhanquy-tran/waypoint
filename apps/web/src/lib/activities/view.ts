@@ -18,11 +18,11 @@ export function filterActivities(
   tab: ActivityTab,
   query: string,
 ): Activity[] {
-  void activities;
-  void saved;
-  void tab;
-  void query;
-  throw new Error("not implemented");
+  const trimmed = query.trim().toLowerCase();
+  return activities.filter((activity) => {
+    if (tab !== "all" && saved[activity.id] !== tab) return false;
+    return trimmed === "" || activity.title.toLowerCase().includes(trimmed);
+  });
 }
 
 export type ActivityActionDeps = {
@@ -41,11 +41,33 @@ export type ActivityActionResult =
   | { ok: true }
   | { ok: false; error: "already_saved" | "invalid" | "failed" };
 
+function isSavedStatus(value: string | undefined): value is SavedStatus {
+  return value === "saved" || value === "in_progress" || value === "completed";
+}
+
 export async function activityAction(
   deps: ActivityActionDeps,
   action: ActivityAction,
 ): Promise<ActivityActionResult> {
-  void deps;
-  void action;
-  throw new Error("not implemented");
+  try {
+    switch (action.kind) {
+      case "save":
+        await deps.save(action.id);
+        return { ok: true };
+      case "status":
+        if (!isSavedStatus(action.status)) return { ok: false, error: "invalid" };
+        await deps.setStatus(action.id, action.status);
+        return { ok: true };
+      case "remove":
+        await deps.remove(action.id);
+        return { ok: true };
+      default:
+        return { ok: false, error: "invalid" };
+    }
+  } catch (error) {
+    if ((error as { code?: unknown }).code === "23505") {
+      return { ok: false, error: "already_saved" };
+    }
+    return { ok: false, error: "failed" };
+  }
 }

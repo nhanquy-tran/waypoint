@@ -76,6 +76,16 @@ const en = {
     "No gaps to work on right now — you already match your themes.",
   "careerMap.disclaimer":
     "These themes are starting points to explore, not predictions.",
+  "activities.tab.all": "All",
+  "activities.tab.saved": "Saved",
+  "activities.tab.inProgress": "In progress",
+  "activities.tab.completed": "Completed",
+  "activities.example": "Example",
+  "activities.empty": "No activities match your search.",
+  "activities.save": "Save",
+  "activities.status.saved": "Saved",
+  "activities.status.inProgress": "In progress",
+  "activities.status.completed": "Completed",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -155,6 +165,16 @@ const vi: Record<MessageKey, string> = {
     "Hiện không có khoảng cách nào cần cải thiện — bạn đã hợp với các hướng đi của mình.",
   "careerMap.disclaimer":
     "Các hướng đi này là điểm khởi đầu để khám phá, không phải lời tiên đoán.",
+  "activities.tab.all": "Tất cả",
+  "activities.tab.saved": "Đã lưu",
+  "activities.tab.inProgress": "Đang thực hiện",
+  "activities.tab.completed": "Đã hoàn thành",
+  "activities.example": "Ví dụ",
+  "activities.empty": "Không có hoạt động nào khớp với tìm kiếm của bạn.",
+  "activities.save": "Lưu",
+  "activities.status.saved": "Đã lưu",
+  "activities.status.inProgress": "Đang thực hiện",
+  "activities.status.completed": "Đã hoàn thành",
 };
 
 export const messages = { en, vi };
