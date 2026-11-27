@@ -24,6 +24,7 @@ export type AdminViewProps = {
   users: AdminUser[];
   query: string;
   roleFilter: AdminRole | "all";
+  error?: string | null;
   action?: (formData: FormData) => void | Promise<void>;
 };
 
@@ -36,7 +37,7 @@ const ROLE_LABELS: Record<AdminRole, MessageKey> = {
   admin: "admin.role.admin",
 };
 
-export function AdminView({ locale, overview, users, query, roleFilter, action }: AdminViewProps) {
+export function AdminView({ locale, overview, users, query, roleFilter, error, action }: AdminViewProps) {
   const trimmed = query.trim();
   const needle = trimmed.toLowerCase();
   const visible = users.filter(
@@ -50,6 +51,8 @@ export function AdminView({ locale, overview, users, query, roleFilter, action }
   return (
     <div>
       <h1>{t(locale, "nav.admin")}</h1>
+
+      {error ? <p role="alert">{t(locale, "admin.error.failed")}</p> : null}
 
       <section>
         <h2>{t(locale, "admin.overview")}</h2>

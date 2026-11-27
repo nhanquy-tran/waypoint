@@ -1,4 +1,5 @@
 import { t } from "@waypoint/shared";
+import { ACTIVITY_CATEGORIES } from "../lib/actions/staff";
 
 export type PartnerOrganisation = {
   id?: string;
@@ -21,13 +22,28 @@ export type PartnerViewProps = {
   locale: "en" | "vi";
   organisation: PartnerOrganisation | null;
   stats: PartnerActivityStat[];
+  error?: string | null;
   action?: (formData: FormData) => void | Promise<void>;
+  addActivityAction?: (formData: FormData) => void | Promise<void>;
 };
 
-export function PartnerView({ locale, organisation, stats, action }: PartnerViewProps) {
+export function PartnerView({
+  locale,
+  organisation,
+  stats,
+  error,
+  action,
+  addActivityAction,
+}: PartnerViewProps) {
   return (
     <div>
       <h1>{t(locale, "nav.partner")}</h1>
+
+      {error ? (
+        <p role="alert">
+          {t(locale, error === "invalid" ? "partner.error.invalid" : "partner.error.failed")}
+        </p>
+      ) : null}
 
       {organisation === null && <p>{t(locale, "partner.createIntro")}</p>}
 
@@ -61,6 +77,39 @@ export function PartnerView({ locale, organisation, stats, action }: PartnerView
         </label>
         <button type="submit">{t(locale, "partner.save")}</button>
       </form>
+
+      {organisation !== null && (
+        <form method="post" action={addActivityAction}>
+          <input type="hidden" name="organisationId" value={organisation.id ?? ""} />
+          <label>
+            {t(locale, "partner.activityTitle")}
+            <input name="title" maxLength={120} />
+          </label>
+          <label>
+            {t(locale, "partner.activitySummary")}
+            <textarea name="summary" maxLength={500} />
+          </label>
+          <label>
+            {t(locale, "partner.activityCategory")}
+            <select name="category" defaultValue={ACTIVITY_CATEGORIES[0]}>
+              {ACTIVITY_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t(locale, "partner.activityCommitment")}
+            <input name="commitment" maxLength={60} />
+          </label>
+          <label>
+            {t(locale, "partner.activitySkills")}
+            <input name="skills" />
+          </label>
+          <button type="submit">{t(locale, "partner.addActivity")}</button>
+        </form>
+      )}
 
       <section>
         <h2>{t(locale, "partner.activities")}</h2>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fakeSupabase } from "../data/fake-supabase";
 import {
+  isUuid,
   organisationAction,
   partnerActivityAction,
   reviewAction,
@@ -101,6 +102,30 @@ describe("staff actions", () => {
         }),
       ],
     });
+  });
+
+  it("update with no matching row", async () => {
+    const client = fakeSupabase({ tables: { organisations: { rows: [] } } });
+
+    const result = await organisationAction(
+      client,
+      "p1",
+      fd({
+        id: "org-1",
+        name: "Code Club",
+        logoEmoji: "💻",
+        blurb: "Learn to code",
+        contactEmail: "hi@example.com",
+        website: "https://code.example",
+      }),
+    );
+    expect(result).toEqual({ ok: false, error: "not_found" });
+  });
+
+  it("uuid check", () => {
+    expect(isUuid("3f2a1c9e-8b7d-4e6f-9a0b-1c2d3e4f5a6b")).toBe(true);
+    expect(isUuid("../admin")).toBe(false);
+    expect(isUuid("")).toBe(false);
   });
 
   it("role changes", async () => {

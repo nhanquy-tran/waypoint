@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { StudentDetail } from "@/components/counselor-view";
-import { reviewAction } from "@/lib/actions/staff";
+import { readFlash, resultRedirect } from "@/lib/actions/redirects";
+import { isUuid, reviewAction } from "@/lib/actions/staff";
 import { loadStudentContext } from "@/lib/app/student-page";
 import type { Student } from "@/lib/counselor/students";
 import { asStudentRepoClient } from "@/lib/supabase/repo-client";
@@ -26,16 +27,22 @@ async function saveReview(formData: FormData) {
   } = await client.auth.getUser();
   if (!user) redirect("/login");
 
-  await reviewAction(asStudentRepoClient(client), user.id, formData);
+  const result = await reviewAction(asStudentRepoClient(client), user.id, formData);
 
   const studentId = formData.get("studentId");
-  redirect(typeof studentId === "string" && studentId.length > 0 ? `/counselor/students/${studentId}` : "/counselor");
+  const target =
+    typeof studentId === "string" && isUuid(studentId)
+      ? `/counselor/students/${studentId}`
+      : "/counselor";
+  redirect(resultRedirect(target, result));
 }
 
 export default async function CounselorStudentPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await loadStudentContext();
   const { id } = await params;
@@ -77,12 +84,15 @@ export default async function CounselorStudentPage({
     status: row.status,
   }));
 
+  const flash = readFlash(await searchParams);
+
   return (
     <StudentDetail
       locale={locale}
       student={student}
       savedActivities={savedActivities}
       note={review?.note ?? ""}
+      error={flash.error}
       action={saveReview}
     />
   );
