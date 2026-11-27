@@ -2,6 +2,7 @@ export const APP_NAME = "Waypoint";
 
 export * from "./achievements";
 export * from "./career-map";
+export * from "./chat-prompt";
 export * from "./checklist";
 export * from "./i18n";
 export * from "./profile";
