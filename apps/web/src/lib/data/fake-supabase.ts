@@ -1,6 +1,12 @@
+import type {
+  RepoQueryBuilder,
+  RepoQueryResult,
+  StudentRepoClient,
+} from "./student-repo";
+
 // Fake Supabase client for the student repository tests. It records every
 // chained call and resolves it to a configured result, so the repository can be
-// tested without a database. This file is a stub; the developer implements it.
+// tested without a database.
 
 export type FakeError = { code: string; message: string } | null;
 
@@ -42,32 +48,141 @@ export type FakeCall =
   | { type: "from"; table: string; method: string; args: unknown[] }
   | { type: "rpc"; name: string; args: unknown[] };
 
-export type FakeResult = {
-  data: unknown;
-  error: FakeError;
-  count: number | null;
-};
-
-export type FakeQueryBuilder = FakeQueryMethods & PromiseLike<FakeResult>;
-
-export type FakeQueryMethods = {
-  select(columns?: string, options?: { count?: string; head?: boolean }): FakeQueryBuilder;
-  eq(column: string, value: unknown): FakeQueryBuilder;
-  order(column: string, options?: { ascending?: boolean }): FakeQueryBuilder;
-  upsert(values: unknown, options?: { onConflict?: string }): Promise<FakeResult>;
-  insert(values: unknown): Promise<FakeResult>;
-  update(values: unknown): Promise<FakeResult>;
-  delete(): Promise<FakeResult>;
-  maybeSingle(): Promise<FakeResult>;
-  single(): Promise<FakeResult>;
-};
-
-export type FakeSupabaseClient = {
-  from(table: string): FakeQueryBuilder;
-  rpc(name: string, args?: unknown): Promise<FakeResult>;
+export type FakeSupabaseClient = StudentRepoClient & {
   calls: FakeCall[];
 };
 
-export function fakeSupabase(_script: FakeScript): FakeSupabaseClient {
-  throw new Error("not implemented");
+function matches(eq: Record<string, unknown>, filters: Record<string, unknown>): boolean {
+  return Object.entries(eq).every(([key, value]) => filters[key] === value);
+}
+
+export function fakeSupabase(script: FakeScript): FakeSupabaseClient {
+  const calls: FakeCall[] = [];
+  const tables = script.tables ?? {};
+  const rpcs = script.rpcs ?? {};
+
+  function tableConfig(table: string, filters: Record<string, unknown>): FakeTableResult {
+    const base = tables[table] ?? {};
+    const matched = (base.when ?? []).find((entry) => matches(entry.eq ?? {}, filters));
+    return matched ? { ...base, ...matched } : base;
+  }
+
+  function resolveTable(
+    table: string,
+    filters: Record<string, unknown>,
+    mode: "select" | "single" | "write",
+  ): RepoQueryResult {
+    const config = tableConfig(table, filters);
+    if (config.throws) {
+      throw new Error(`fake ${table} threw`);
+    }
+    const rows = config.rows ?? [];
+    let data: unknown;
+    if (mode === "single") {
+      data = rows.length > 0 ? rows[0] : null;
+    } else if (mode === "write") {
+      data = null;
+    } else {
+      data = rows;
+    }
+    return { data, error: config.error ?? null, count: config.count ?? null };
+  }
+
+  function builderFor(table: string): RepoQueryBuilder {
+    const filters: Record<string, unknown> = {};
+    let mode: "select" | "single" | "write" = "select";
+
+    function record(method: string, args: unknown[]): void {
+      calls.push({ type: "from", table, method, args });
+    }
+
+    function settle(): Promise<RepoQueryResult> {
+      return Promise.resolve().then(() => resolveTable(table, filters, mode));
+    }
+
+    const builder: RepoQueryBuilder = {
+      then<TResult1 = RepoQueryResult, TResult2 = never>(
+        onfulfilled?: ((value: RepoQueryResult) => TResult1 | PromiseLike<TResult1>) | null,
+        onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+      ): PromiseLike<TResult1 | TResult2> {
+        return settle().then(onfulfilled, onrejected);
+      },
+      select(columns?: string, options?: { count?: string; head?: boolean }): RepoQueryBuilder {
+        if (columns === undefined) {
+          record("select", []);
+        } else if (options === undefined) {
+          record("select", [columns]);
+        } else {
+          record("select", [columns, options]);
+        }
+        mode = "select";
+        return builder;
+      },
+      eq(column: string, value: unknown): RepoQueryBuilder {
+        record("eq", [column, value]);
+        filters[column] = value;
+        return builder;
+      },
+      order(column: string, options?: { ascending?: boolean }): RepoQueryBuilder {
+        if (options === undefined) {
+          record("order", [column]);
+        } else {
+          record("order", [column, options]);
+        }
+        return builder;
+      },
+      upsert(values: unknown, options?: { onConflict?: string }): PromiseLike<RepoQueryResult> {
+        if (options === undefined) {
+          record("upsert", [values]);
+        } else {
+          record("upsert", [values, options]);
+        }
+        mode = "write";
+        return settle();
+      },
+      insert(values: unknown): PromiseLike<RepoQueryResult> {
+        record("insert", [values]);
+        mode = "write";
+        return settle();
+      },
+      update(values: unknown): RepoQueryBuilder {
+        record("update", [values]);
+        mode = "write";
+        return builder;
+      },
+      delete(): RepoQueryBuilder {
+        record("delete", []);
+        mode = "write";
+        return builder;
+      },
+      maybeSingle(): PromiseLike<RepoQueryResult> {
+        record("maybeSingle", []);
+        mode = "single";
+        return settle();
+      },
+      single(): PromiseLike<RepoQueryResult> {
+        record("single", []);
+        mode = "single";
+        return settle();
+      },
+    };
+    return builder;
+  }
+
+  return {
+    from(table: string): RepoQueryBuilder {
+      return builderFor(table);
+    },
+    rpc(name: string, args?: unknown): PromiseLike<RepoQueryResult> {
+      calls.push({ type: "rpc", name, args: args === undefined ? [] : [args] });
+      const config = rpcs[name] ?? {};
+      return Promise.resolve().then(() => {
+        if (config.throws) {
+          throw new Error(`fake ${name} threw`);
+        }
+        return { data: config.data ?? null, error: config.error ?? null, count: null };
+      });
+    },
+    calls,
+  };
 }
