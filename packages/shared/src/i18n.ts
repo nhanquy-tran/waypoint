@@ -136,6 +136,17 @@ const en = {
   "login.error.credentials": "Incorrect email or password.",
   "login.error.oauth_failed": "Google sign-in failed. Please try again.",
   "login.error.callback": "Sign-in could not be completed. Please try again.",
+  "try.intro":
+    "Pick a subject and try it for five minutes, then see how it feels.",
+  "try.minutes": "5 minutes",
+  "try.notFound": "We couldn't find that subject taster.",
+  "try.back": "Back to subjects",
+  "try.score": "Score",
+  "try.correct": "Correct",
+  "try.incorrect": "Not quite",
+  "try.feel.more": "I want to try more",
+  "try.feel.ok": "It was okay",
+  "try.feel.no": "Not for me",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -275,6 +286,17 @@ const vi: Record<MessageKey, string> = {
   "login.error.credentials": "Email hoặc mật khẩu không đúng.",
   "login.error.oauth_failed": "Không thể đăng nhập bằng Google. Hãy thử lại.",
   "login.error.callback": "Không thể hoàn tất đăng nhập. Hãy thử lại.",
+  "try.intro":
+    "Chọn một môn và thử trong năm phút, rồi xem cảm giác thế nào.",
+  "try.minutes": "5 phút",
+  "try.notFound": "Không tìm thấy môn thử này.",
+  "try.back": "Quay lại các môn học",
+  "try.score": "Điểm số",
+  "try.correct": "Đúng",
+  "try.incorrect": "Chưa đúng",
+  "try.feel.more": "Mình muốn thử thêm",
+  "try.feel.ok": "Cũng được",
+  "try.feel.no": "Không hợp với mình",
 };
 
 export const messages = { en, vi };
