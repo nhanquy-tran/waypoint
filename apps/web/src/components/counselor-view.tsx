@@ -157,17 +157,25 @@ export function StudentDetail({
   student,
   savedActivities,
   note,
+  error,
   action,
 }: {
   locale: "en" | "vi";
   student: Student;
   savedActivities: { title: string; status: string }[];
   note: string;
+  error?: string | null;
   action?: (formData: FormData) => void | Promise<void>;
 }) {
   return (
     <div>
       <h1>{student.displayName}</h1>
+
+      {error ? (
+        <p role="alert">
+          {t(locale, error === "invalid" ? "counselor.error.invalid" : "counselor.error.failed")}
+        </p>
+      ) : null}
 
       <section>
         <h2>{t(locale, "counselor.themes")}</h2>

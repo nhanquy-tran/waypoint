@@ -10,7 +10,7 @@ export type StaffActionResult =
 
 const REVIEW_STATUSES = ["reviewed", "needs_discussion"];
 const ROLES = ["student", "counselor", "partner", "admin"];
-const ACTIVITY_CATEGORIES = [
+export const ACTIVITY_CATEGORIES = [
   "arts",
   "technology",
   "academic",
@@ -45,6 +45,18 @@ async function write(run: () => PromiseLike<RepoQueryResult>): Promise<StaffActi
     const { error } = await run();
     const mapped = errorCode(error);
     return mapped ? { ok: false, error: mapped } : { ok: true };
+  } catch {
+    return { ok: false, error: "unavailable" };
+  }
+}
+
+async function writeUpdate(run: () => PromiseLike<RepoQueryResult>): Promise<StaffActionResult> {
+  try {
+    const { data, error } = await run();
+    const mapped = errorCode(error);
+    if (mapped) return { ok: false, error: mapped };
+    if (!Array.isArray(data) || data.length === 0) return { ok: false, error: "not_found" };
+    return { ok: true };
   } catch {
     return { ok: false, error: "unavailable" };
   }
@@ -98,11 +110,10 @@ export async function organisationAction(
     contact_email: contactEmail,
     website,
   };
-  return write(() =>
-    id.length > 0
-      ? client.from("organisations").update(values).eq("id", id)
-      : client.from("organisations").insert({ ...values, owner_id: userId }),
-  );
+  if (id.length === 0) {
+    return write(() => client.from("organisations").insert({ ...values, owner_id: userId }));
+  }
+  return writeUpdate(() => client.from("organisations").update(values).eq("id", id).select());
 }
 
 export async function partnerActivityAction(
@@ -130,19 +141,22 @@ export async function partnerActivityAction(
   }
 
   const base = { title, summary, category, commitment, skills };
-  return write(() =>
-    id.length > 0
-      ? client.from("activities").update(base).eq("id", id)
-      : client.from("activities").insert({
-          ...base,
-          organisation_id: organisationId,
-          is_example: false,
-        }),
-  );
+  if (id.length === 0) {
+    return write(() =>
+      client.from("activities").insert({
+        ...base,
+        organisation_id: organisationId,
+        is_example: false,
+      }),
+    );
+  }
+  return writeUpdate(() => client.from("activities").update(base).eq("id", id).select());
 }
 
-export function isUuid(_value: string): boolean {
-  throw new Error("not implemented");
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
 }
 
 export async function roleChangeAction(

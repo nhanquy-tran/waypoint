@@ -4,7 +4,8 @@ import {
   type PartnerActivityStat,
   type PartnerOrganisation,
 } from "@/components/partner-view";
-import { organisationAction } from "@/lib/actions/staff";
+import { readFlash, resultRedirect } from "@/lib/actions/redirects";
+import { organisationAction, partnerActivityAction } from "@/lib/actions/staff";
 import { loadStudentContext } from "@/lib/app/student-page";
 import { asStudentRepoClient } from "@/lib/supabase/repo-client";
 import { createClient } from "@/lib/supabase/server";
@@ -33,11 +34,27 @@ async function saveOrganisation(formData: FormData) {
   } = await client.auth.getUser();
   if (!user) redirect("/login");
 
-  await organisationAction(asStudentRepoClient(client), user.id, formData);
-  redirect("/partner");
+  const result = await organisationAction(asStudentRepoClient(client), user.id, formData);
+  redirect(resultRedirect("/partner", result));
 }
 
-export default async function PartnerPage() {
+async function saveActivity(formData: FormData) {
+  "use server";
+  const client = await createClient();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) redirect("/login");
+
+  const result = await partnerActivityAction(asStudentRepoClient(client), formData);
+  redirect(resultRedirect("/partner", result));
+}
+
+export default async function PartnerPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale, userId } = await loadStudentContext();
   const client = await createClient();
   const repo = asStudentRepoClient(client);
@@ -69,7 +86,16 @@ export default async function PartnerPage() {
     }),
   );
 
+  const flash = readFlash(await searchParams);
+
   return (
-    <PartnerView locale={locale} organisation={organisation} stats={stats} action={saveOrganisation} />
+    <PartnerView
+      locale={locale}
+      organisation={organisation}
+      stats={stats}
+      error={flash.error}
+      action={saveOrganisation}
+      addActivityAction={saveActivity}
+    />
   );
 }
