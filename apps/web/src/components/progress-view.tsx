@@ -1,0 +1,117 @@
+import { ACHIEVEMENTS, t, unlockedAchievements } from "@waypoint/shared";
+import { dailyPrompt } from "../lib/progress/prompt";
+
+export type ProgressViewProps = {
+  locale: "en" | "vi";
+  completionPercent: number;
+  counts: {
+    reflections: number;
+    completed: number;
+    quizzes: number;
+    mapsViewed: number;
+    saved: number;
+  };
+  reflections: { body: string; createdAt: string }[];
+  counselorNote: { status: "reviewed" | "needs_discussion"; note: string } | null;
+  today: Date;
+};
+
+const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+function formatVietnamDate(iso: string): string {
+  const local = new Date(new Date(iso).getTime() + VIETNAM_OFFSET_MS);
+  const day = String(local.getUTCDate()).padStart(2, "0");
+  const month = String(local.getUTCMonth() + 1).padStart(2, "0");
+  return `${day}/${month}/${local.getUTCFullYear()}`;
+}
+
+function achievementName(id: string, locale: "en" | "vi"): string {
+  return ACHIEVEMENTS.find((achievement) => achievement.id === id)?.name[locale] ?? "";
+}
+
+export function ProgressView({
+  locale,
+  completionPercent,
+  counts,
+  reflections,
+  counselorNote,
+  today,
+}: ProgressViewProps) {
+  const completion = Math.min(100, Math.max(0, Math.round(completionPercent)));
+  const unlocked = unlockedAchievements(counts);
+
+  return (
+    <div>
+      <h1>{t(locale, "progress.title")}</h1>
+
+      <section>
+        <p>
+          {t(locale, "progress.completion")}: {completion}%
+        </p>
+        <ul>
+          <li>
+            {t(locale, "progress.counts.reflections")}: {counts.reflections}
+          </li>
+          <li>
+            {t(locale, "progress.counts.achievements")}: {unlocked.length}
+          </li>
+          <li>
+            {t(locale, "progress.counts.completed")}: {counts.completed}
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        {counselorNote ? (
+          <>
+            <p>
+              {t(
+                locale,
+                counselorNote.status === "reviewed"
+                  ? "progress.reviewed"
+                  : "progress.needsDiscussion",
+              )}
+            </p>
+            <p>{counselorNote.note}</p>
+          </>
+        ) : (
+          <p>{t(locale, "progress.noNote")}</p>
+        )}
+      </section>
+
+      <section>
+        <textarea
+          name="body"
+          maxLength={2000}
+          placeholder={dailyPrompt(today, locale)}
+        />
+        <p>{t(locale, "progress.private")}</p>
+      </section>
+
+      <section>
+        {reflections.length === 0 ? (
+          <p>{t(locale, "progress.noReflections")}</p>
+        ) : (
+          <ul>
+            {reflections.map((reflection) => (
+              <li key={`${reflection.createdAt}-${reflection.body}`}>
+                <span>{formatVietnamDate(reflection.createdAt)}</span>
+                <span>{reflection.body}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {unlocked.length > 0 && (
+        <section>
+          <ul>
+            {unlocked.map((id) => (
+              <li key={id}>{achievementName(id, locale)}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
