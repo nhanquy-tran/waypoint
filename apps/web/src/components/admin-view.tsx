@@ -24,6 +24,7 @@ export type AdminViewProps = {
   users: AdminUser[];
   query: string;
   roleFilter: AdminRole | "all";
+  action?: (formData: FormData) => void | Promise<void>;
 };
 
 const ROLES: AdminRole[] = ["student", "counselor", "partner", "admin"];
@@ -35,7 +36,7 @@ const ROLE_LABELS: Record<AdminRole, MessageKey> = {
   admin: "admin.role.admin",
 };
 
-export function AdminView({ locale, overview, users, query, roleFilter }: AdminViewProps) {
+export function AdminView({ locale, overview, users, query, roleFilter, action }: AdminViewProps) {
   const trimmed = query.trim();
   const needle = trimmed.toLowerCase();
   const visible = users.filter(
@@ -111,7 +112,7 @@ export function AdminView({ locale, overview, users, query, roleFilter }: AdminV
                 <span>{user.displayName}</span>
                 <span>{user.email}</span>
                 <span>{t(locale, ROLE_LABELS[user.role])}</span>
-                <form method="post">
+                <form method="post" action={action}>
                   <input type="hidden" name="userId" value={user.id} />
                   <select name="role" defaultValue={user.role}>
                     {ROLES.map((role) => (
