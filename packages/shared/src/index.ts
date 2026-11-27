@@ -10,3 +10,4 @@ export * from "./profile";
 export * from "./quiz";
 export * from "./radar";
 export * from "./rule-map";
+export * from "./tasters";
