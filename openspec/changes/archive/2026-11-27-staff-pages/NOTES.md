@@ -33,3 +33,6 @@
 ## Docs to update
 
 - None (no doc-only deliverables).
+
+## Scope narrowed at the gate
+The review of PR #148 found that admins cannot read other profiles (no admin select policy), so the admin user list is empty. That was a spec gap. This change delivers the tested staff actions, the counselor and partner organisation pages, and the admin overview. The admin user list, the partner activity form, error display and no-row updates are #149.
