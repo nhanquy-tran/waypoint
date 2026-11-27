@@ -1,0 +1,29 @@
+schema: spec-driven
+
+context: |
+  Waypoint: career exploration for high school students. Students take a 6-question quiz, get an AI-written career map
+  (three ranked themes, subjects, skills), try subjects, save activities, write reflections and find teammates (LinkUp).
+  Counselors see their school's students; partners post activities; admins manage users.
+  Next.js + Supabase (RLS on every table). Users are minors (decision 0002). AI calls go through the gateway (decision 0003).
+  Read CLAUDE.md and docs/decisions/README.md before writing any artifact. Prefer the simplest design that works.
+
+rules:
+  proposal:
+    - Keep proposals under 400 words
+    - Always state what is out of scope
+    - Link the GitHub issue number the change implements
+  specs:
+    - Every requirement has at least one scenario written as GIVEN/WHEN/THEN that a test can verify
+  tasks:
+    - Tasks are small enough for one agent run (max about 1 hour each)
+    - The first task of every change writes or updates the tests for the scenarios
+    - The last task runs npm run check and fixes all failures
+
+operations:
+  apply:
+    guidance:
+      - Work test-first; do not weaken or delete tests written by the test-writer agent
+      - Keep the PR focused on the change; no drive-by refactors
+  archive:
+    guidance:
+      - Summarize the archive outcome in one paragraph
