@@ -132,11 +132,11 @@ describe("claude adapter", () => {
   });
 
   it("no key", () => {
-    const missing = attempt({});
+    const missing = attempt({ NODE_ENV: "test" });
     expect(missing).toBeInstanceOf(AiUnavailable);
     expect((missing as AiUnavailable).reason).toBe("not_configured");
 
-    const empty = attempt({ ANTHROPIC_API_KEY: "" });
+    const empty = attempt({ NODE_ENV: "test", ANTHROPIC_API_KEY: "" });
     expect(empty).toBeInstanceOf(AiUnavailable);
     expect((empty as AiUnavailable).reason).toBe("not_configured");
   });
