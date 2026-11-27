@@ -59,7 +59,8 @@ export default async function AdminPage({
 
   const [overviewRes, profilesRes] = await Promise.all([
     repo.rpc("admin_overview"),
-    repo.from("profiles").select(),
+    // Bounded read; the full admin user list comes with admin_list_users (#149).
+    client.from("profiles").select().limit(200),
   ]);
 
   const overviewRow = overviewRes.data as AdminOverviewRow | null;

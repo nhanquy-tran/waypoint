@@ -30,3 +30,18 @@ File: `apps/web/src/lib/actions/staff.test.ts`
 - **GIVEN** a fake client whose `admin_set_role` succeeds, and one returning code `42501`
 - **WHEN** role `counselor` is posted to each, and role `owner` to the first
 - **THEN** the results are ok, `forbidden`, and `invalid` (no call)
+
+### Requirement: The counselor student list is aggregated in the database
+`counselor_students(p_grade)` SHALL return one row per student of the caller's campus (optionally one grade) with the latest map's theme ids, whether a map exists, the review status and saved and completed counts, at most 500 rows by name, and SHALL refuse anyone but a counselor with a campus (SQLSTATE 42501).
+
+#### Scenario: one row per student of the campus with latest themes and counts
+File: `supabase/tests/counselor-students.test.ts`
+- **GIVEN** counselor Hoa on `Times City`, students Minh (grade 10, an older map and a newer map with themes `technology`, `business`, one completed activity, review `needs_discussion`) and Lan (grade 11, nothing) on the same campus, and Vy on `Ocean Park`
+- **WHEN** Hoa calls `counselor_students()` and `counselor_students(10)`
+- **THEN** the first returns Lan with no map and zero counts, then Minh with themes `technology`, `business`, the review and counts 1 and 1; the second returns only Minh
+
+#### Scenario: refuses students, counselors without a campus and anonymous callers
+File: `supabase/tests/counselor-students.test.ts`
+- **GIVEN** student Minh, counselor An without a campus, and an anonymous caller
+- **WHEN** each calls `counselor_students()`
+- **THEN** each fails with SQLSTATE 42501
