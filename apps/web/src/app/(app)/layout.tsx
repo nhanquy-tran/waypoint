@@ -1,0 +1,17 @@
+import { headers } from "next/headers";
+import type { ReactNode } from "react";
+import { AppNav } from "@/components/app-nav";
+import { loadStudentContext } from "@/lib/app/student-page";
+
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const { name, locale, role } = await loadStudentContext();
+  const headerList = await headers();
+  const currentPath = headerList.get("x-pathname") ?? "";
+
+  return (
+    <div>
+      <AppNav locale={locale} role={role} name={name} currentPath={currentPath} />
+      {children}
+    </div>
+  );
+}

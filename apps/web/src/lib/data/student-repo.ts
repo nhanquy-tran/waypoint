@@ -111,6 +111,26 @@ export type StudentRepo = {
   updateProfile(value: Record<string, unknown>): Promise<Result<null>>;
 };
 
+export type LinkupProfile = {
+  lookingFor: string;
+  project: string;
+  interests: string[];
+  strengths: string[];
+  visible: boolean;
+};
+
+export type SaveLinkupProfile = {
+  saveLinkupProfile(value: LinkupProfile): Promise<Result<null>>;
+};
+
+// The repository the student pages use: everything a student can read and write,
+// including their own LinkUp profile. Split out so the base `StudentRepo` stays
+// unchanged for the existing consumers.
+export type StudentRepoWithLinkup = StudentRepo & {
+  linkupProfile(): Promise<Result<LinkupProfile | null>>;
+  saveLinkupProfile(value: LinkupProfile): Promise<Result<null>>;
+};
+
 type ProfileRow = {
   id: string;
   email: string;
@@ -147,6 +167,14 @@ type ReflectionRow = {
 
 type ReviewRow = { status: ReviewNote["status"]; note: string };
 
+type LinkupProfileRow = {
+  looking_for: string;
+  project: string;
+  interests: string[];
+  strengths: string[];
+  visible: boolean;
+};
+
 type IntroRequestRow = {
   id: string;
   sender_id: string;
@@ -169,7 +197,7 @@ function queryError(error: { code: string; message: string } | null): RepoError 
   return "unavailable";
 }
 
-export function createStudentRepo(client: StudentRepoClient, userId: string): StudentRepo {
+export function createStudentRepo(client: StudentRepoClient, userId: string): StudentRepoWithLinkup {
   async function run(fn: () => PromiseLike<RepoQueryResult>): Promise<Outcome> {
     try {
       const { data, error, count } = await fn();
@@ -442,6 +470,39 @@ export function createStudentRepo(client: StudentRepoClient, userId: string): St
     async updateProfile(value) {
       const outcome = await run(() =>
         client.from("profiles").update(value).eq("id", userId),
+      );
+      return outcome.ok ? ok(null) : { ok: false, error: outcome.error };
+    },
+
+    async linkupProfile() {
+      const outcome = await run(() =>
+        client.from("linkup_profiles").select().eq("user_id", userId).maybeSingle(),
+      );
+      if (!outcome.ok) return { ok: false, error: outcome.error };
+      const row = outcome.data as LinkupProfileRow | null;
+      if (!row) return ok(null);
+      return ok({
+        lookingFor: row.looking_for,
+        project: row.project,
+        interests: row.interests,
+        strengths: row.strengths,
+        visible: row.visible,
+      });
+    },
+
+    async saveLinkupProfile(value) {
+      const outcome = await run(() =>
+        client.from("linkup_profiles").upsert(
+          {
+            user_id: userId,
+            looking_for: value.lookingFor,
+            project: value.project,
+            interests: value.interests,
+            strengths: value.strengths,
+            visible: value.visible,
+          },
+          { onConflict: "user_id" },
+        ),
       );
       return outcome.ok ? ok(null) : { ok: false, error: outcome.error };
     },

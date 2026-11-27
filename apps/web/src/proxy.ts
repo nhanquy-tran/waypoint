@@ -9,6 +9,7 @@ function isUserRole(value: unknown): value is UserRole {
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const path = request.nextUrl.pathname;
+  request.headers.set("x-pathname", path);
 
   let response = NextResponse.next({ request });
   let user: GuardUser | null = null;
