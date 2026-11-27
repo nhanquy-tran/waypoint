@@ -33,7 +33,7 @@ describe("ProgressView", () => {
     // Math.round(62.6) = 63, clamped to the 0-100 range.
     expect(html).toContain("63");
     expect(html).toContain(text("en", "progress.needsDiscussion"));
-    expect(html).toContain("Let's talk");
+    expect(html).toContain("Let&#x27;s talk");
 
     // Reflections are rendered in the given order: "Second" before "First".
     const second = html.indexOf("Second");
