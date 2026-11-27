@@ -141,6 +141,10 @@ export async function partnerActivityAction(
   );
 }
 
+export function isUuid(_value: string): boolean {
+  throw new Error("not implemented");
+}
+
 export async function roleChangeAction(
   client: StudentRepoClient,
   formData: FormData,
