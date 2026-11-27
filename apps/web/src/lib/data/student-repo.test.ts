@@ -103,7 +103,7 @@ describe("studentRepo", () => {
             { id: "r1", body: "First", activity_id: null, created_at: "2026-11-26T03:00:00Z" },
           ],
         },
-        intro_requests: { count: 1 },
+        intro_requests: { count: 3, when: [{ eq: { status: "accepted" }, count: 1 }] },
       },
     });
 
@@ -480,10 +480,7 @@ describe("studentRepo", () => {
   it("not found, fallback and remaining errors", async () => {
     const client = fakeSupabase({
       tables: {
-        profiles: {
-          rows: [],
-          when: [{ eq: { id: userId }, error: { code: "42501", message: "forbidden" } }],
-        },
+        profiles: { rows: [] },
         quiz_responses: { error: { code: "42501", message: "forbidden" } },
         career_maps: { error: { code: "42P01", message: "no table" } },
         activities: { error: { code: "P0002", message: "unknown" } },
@@ -519,7 +516,9 @@ describe("studentRepo", () => {
     expect(await repo.answerIntro("r1", true)).toEqual({ ok: false, error: "forbidden" });
     expect(await repo.deleteAccount("DELETE")).toEqual({ ok: false, error: "unavailable" });
     expect(await repo.introContact("r1")).toEqual({ ok: true, value: "" });
-    expect(await repo.updateProfile({})).toEqual({ ok: false, error: "forbidden" });
+    // Gate arbitration (#120): profile() now filters by id like updateProfile(), so the refused update gets its own fake.
+    const refusing = createStudentRepo(fakeSupabase({ tables: { profiles: { error: { code: "42501", message: "forbidden" } } } }), userId);
+    expect(await refusing.updateProfile({})).toEqual({ ok: false, error: "forbidden" });
   });
 });
 

@@ -187,11 +187,11 @@ export function createStudentRepo(client: StudentRepoClient, userId: string): St
 
   async function countOf(
     table: string,
-    eq?: { column: string; value: string },
+    filters: { column: string; value: string }[] = [],
   ): Promise<{ count: number; error: RepoError | null }> {
     const outcome = await run(() => {
       let query = client.from(table).select("*", { count: "exact", head: true });
-      if (eq) query = query.eq(eq.column, eq.value);
+      for (const f of filters) query = query.eq(f.column, f.value);
       return query;
     });
     if (!outcome.ok) return { count: 0, error: outcome.error };
@@ -200,7 +200,7 @@ export function createStudentRepo(client: StudentRepoClient, userId: string): St
 
   return {
     async profile() {
-      const outcome = await run(() => client.from("profiles").select().maybeSingle());
+      const outcome = await run(() => client.from("profiles").select().eq("id", userId).maybeSingle());
       if (!outcome.ok) return { ok: false, error: outcome.error };
       const row = outcome.data as ProfileRow | null;
       if (!row) return { ok: false, error: "not_found" };
@@ -217,12 +217,14 @@ export function createStudentRepo(client: StudentRepoClient, userId: string): St
     async counts() {
       const [quizzes, mapsViewed, saved, completed, reflections, connections] =
         await Promise.all([
-          countOf("quiz_responses"),
-          countOf("career_maps"),
-          countOf("saved_activities"),
-          countOf("saved_activities", { column: "status", value: "completed" }),
-          countOf("reflections"),
-          countOf("intro_requests"),
+          // Counselors can read other students' rows, so every count is limited to this user.
+          countOf("quiz_responses", [{ column: "user_id", value: userId }]),
+          countOf("career_maps", [{ column: "user_id", value: userId }]),
+          countOf("saved_activities", [{ column: "user_id", value: userId }]),
+          countOf("saved_activities", [{ column: "user_id", value: userId }, { column: "status", value: "completed" }]),
+          countOf("reflections", [{ column: "user_id", value: userId }]),
+          // RLS limits intro_requests to the user's own; only accepted ones are connections.
+          countOf("intro_requests", [{ column: "status", value: "accepted" }]),
         ]);
       const firstError = [quizzes, mapsViewed, saved, completed, reflections, connections]
         .map((entry) => entry.error)
@@ -240,7 +242,7 @@ export function createStudentRepo(client: StudentRepoClient, userId: string): St
 
     async quizAnswers() {
       const outcome = await run(() =>
-        client.from("quiz_responses").select("answers").maybeSingle(),
+        client.from("quiz_responses").select("answers").eq("user_id", userId).maybeSingle(),
       );
       if (!outcome.ok) return { ok: false, error: outcome.error };
       const row = outcome.data as QuizResponseRow | null;
