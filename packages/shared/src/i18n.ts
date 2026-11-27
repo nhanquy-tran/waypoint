@@ -11,7 +11,34 @@ const en = {
   "nav.linkup": "LinkUp",
   "nav.settings": "Settings",
   "landing.headline": "Discover yourself. Find a direction. Try it for real.",
+  "landing.subhead":
+    "A short quiz, a career map and five-minute tasters that turn curiosity into a plan.",
   "landing.getStarted": "Get started",
+  "landing.feature1.title": "Get to know yourself",
+  "landing.feature1.text":
+    "A short quiz maps what you enjoy and what you are good at.",
+  "landing.feature2.title": "Directions worth trying",
+  "landing.feature2.text":
+    "See career paths that fit your answers, not a random list.",
+  "landing.feature3.title": "Try it, not just read about it",
+  "landing.feature3.text":
+    "Five-minute subject tasters and activities show you what a path feels like.",
+  "landing.feature4.title": "Find your people",
+  "landing.feature4.text":
+    "LinkUp matches you with classmates exploring the same direction.",
+  "landing.step1.title": "Sign in",
+  "landing.step1.text": "Create your account to save your quiz and map.",
+  "landing.step2.title": "Take the quiz",
+  "landing.step2.text":
+    "Answer a few questions about what you like and how you work.",
+  "landing.step3.title": "See your career map",
+  "landing.step3.text": "Explore directions that match you, with reasons why.",
+  "landing.step4.title": "Try and connect",
+  "landing.step4.text": "Taste subjects, do activities and find teammates.",
+  "footer.about": "About",
+  "footer.privacy": "Privacy",
+  "footer.terms": "Terms",
+  "footer.language": "Tiếng Việt",
   "settings.title": "Settings",
   "settings.save": "Save changes",
   "settings.deleteAccount": "Delete my account",
@@ -29,7 +56,34 @@ const vi: Record<MessageKey, string> = {
   "nav.linkup": "Kết nối",
   "nav.settings": "Cài đặt",
   "landing.headline": "Hiểu mình. Tìm hướng đi. Thử thật.",
+  "landing.subhead":
+    "Bài trắc nghiệm ngắn, bản đồ nghề nghiệp và các món thử năm phút biến tò mò thành kế hoạch.",
   "landing.getStarted": "Bắt đầu",
+  "landing.feature1.title": "Hiểu chính mình",
+  "landing.feature1.text":
+    "Bài trắc nghiệm ngắn ghi lại điều bạn thích và thế mạnh của bạn.",
+  "landing.feature2.title": "Những hướng đi đáng thử",
+  "landing.feature2.text":
+    "Xem các lộ trình nghề nghiệp hợp với câu trả lời của bạn.",
+  "landing.feature3.title": "Thử thật, không chỉ đọc",
+  "landing.feature3.text":
+    "Các món thử môn học năm phút và hoạt động cho bạn cảm nhận thật.",
+  "landing.feature4.title": "Tìm đồng đội",
+  "landing.feature4.text":
+    "LinkUp ghép bạn với bạn cùng lớp đang khám phá cùng hướng.",
+  "landing.step1.title": "Đăng nhập",
+  "landing.step1.text": "Tạo tài khoản để lưu bài trắc nghiệm và bản đồ của bạn.",
+  "landing.step2.title": "Làm bài trắc nghiệm",
+  "landing.step2.text":
+    "Trả lời vài câu hỏi về điều bạn thích và cách bạn làm việc.",
+  "landing.step3.title": "Xem bản đồ nghề nghiệp",
+  "landing.step3.text": "Khám phá các hướng đi hợp với bạn cùng lý do.",
+  "landing.step4.title": "Thử và kết nối",
+  "landing.step4.text": "Thử môn học, làm hoạt động và tìm đồng đội.",
+  "footer.about": "Giới thiệu",
+  "footer.privacy": "Quyền riêng tư",
+  "footer.terms": "Điều khoản",
+  "footer.language": "English",
   "settings.title": "Cài đặt",
   "settings.save": "Lưu thay đổi",
   "settings.deleteAccount": "Xoá tài khoản",
