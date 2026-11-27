@@ -120,6 +120,15 @@ const en = {
   "progress.prompt.4": "What is one step you could take next?",
   "progress.prompt.5": "What made you proud this week?",
   "progress.prompt.6": "What would you like to try next?",
+  "login.google": "Continue with Google",
+  "login.email": "Email",
+  "login.password": "Password",
+  "login.submit": "Sign in",
+  "login.firstSignIn": "New here? Your first sign-in creates your account.",
+  "login.error.invalid": "Enter a valid email and password.",
+  "login.error.credentials": "Incorrect email or password.",
+  "login.error.oauth_failed": "Google sign-in failed. Please try again.",
+  "login.error.callback": "Sign-in could not be completed. Please try again.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -243,6 +252,15 @@ const vi: Record<MessageKey, string> = {
   "progress.prompt.4": "Bước tiếp theo bạn có thể làm là gì?",
   "progress.prompt.5": "Điều gì khiến bạn tự hào tuần này?",
   "progress.prompt.6": "Bạn muốn thử điều gì tiếp theo?",
+  "login.google": "Tiếp tục với Google",
+  "login.email": "Email",
+  "login.password": "Mật khẩu",
+  "login.submit": "Đăng nhập",
+  "login.firstSignIn": "Mới dùng? Lần đầu đăng nhập sẽ tạo tài khoản của bạn.",
+  "login.error.invalid": "Hãy nhập email và mật khẩu hợp lệ.",
+  "login.error.credentials": "Email hoặc mật khẩu không đúng.",
+  "login.error.oauth_failed": "Không thể đăng nhập bằng Google. Hãy thử lại.",
+  "login.error.callback": "Không thể hoàn tất đăng nhập. Hãy thử lại.",
 };
 
 export const messages = { en, vi };
