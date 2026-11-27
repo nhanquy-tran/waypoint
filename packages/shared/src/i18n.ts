@@ -42,6 +42,8 @@ const en = {
   "settings.title": "Settings",
   "settings.save": "Save changes",
   "settings.deleteAccount": "Delete my account",
+  "quizChat.fallback":
+    "I can't think of a suggestion right now. Try answering with what feels closest to you.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -87,6 +89,8 @@ const vi: Record<MessageKey, string> = {
   "settings.title": "Cài đặt",
   "settings.save": "Lưu thay đổi",
   "settings.deleteAccount": "Xoá tài khoản",
+  "quizChat.fallback":
+    "Mình chưa nghĩ ra gợi ý ngay bây giờ. Hãy thử chọn câu trả lời gần với cảm nhận của bạn nhất.",
 };
 
 export const messages = { en, vi };

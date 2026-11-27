@@ -32,6 +32,29 @@ describe("handleQuizChat", () => {
     expect(req.system).toContain("How do you like to work in a team?");
   });
 
+  it("accepts a valid history", async () => {
+    const deps = makeDeps({
+      consumeChatQuota: vi.fn().mockResolvedValue(4),
+      chat: vi.fn().mockResolvedValue("ok"),
+    });
+
+    const result = await handleQuizChat(
+      deps,
+      {
+        questionId: "team",
+        message: "hi",
+        history: [
+          { role: "user", text: "first" },
+          { role: "assistant", text: "second" },
+        ],
+      },
+      "en",
+    );
+
+    expect(result).toEqual({ status: 200, body: { reply: "ok", remaining: 4 } });
+    expect(deps.chat).toHaveBeenCalledTimes(1);
+  });
+
   it("unauthorized and invalid", async () => {
     const deps = makeDeps();
 
@@ -80,6 +103,39 @@ describe("handleQuizChat", () => {
     expect(deps.chat).not.toHaveBeenCalled();
   });
 
+  it("rejects every invalid body shape", async () => {
+    const deps = makeDeps();
+
+    const invalidBodies: unknown[] = [
+      null,
+      "a string",
+      [],
+      { questionId: 42, message: "hi" },
+      { questionId: "team", message: 42 },
+      { questionId: "team", message: "a".repeat(1001) },
+      { questionId: "team", message: "hi", history: "not an array" },
+      { questionId: "team", message: "hi", history: ["not a record"] },
+      {
+        questionId: "team",
+        message: "hi",
+        history: [{ role: "system", text: "hi" }],
+      },
+      {
+        questionId: "team",
+        message: "hi",
+        history: [{ role: "user", text: 42 }],
+      },
+    ];
+
+    for (const body of invalidBodies) {
+      const result = await handleQuizChat(deps, body, "en");
+      expect(result).toEqual({ status: 400, body: { error: "invalid_request" } });
+    }
+
+    expect(deps.consumeChatQuota).not.toHaveBeenCalled();
+    expect(deps.chat).not.toHaveBeenCalled();
+  });
+
   it("over the limit and quota store down", async () => {
     const overLimit = makeDeps({
       consumeChatQuota: vi
@@ -102,8 +158,18 @@ describe("handleQuizChat", () => {
       body: { error: "unavailable" },
     });
 
+    const stringThrow = makeDeps({
+      consumeChatQuota: vi.fn().mockRejectedValue("ai_quota_exceeded"),
+    });
+    const stringThrowResult = await handleQuizChat(stringThrow, validBody, "en");
+    expect(stringThrowResult).toEqual({
+      status: 429,
+      body: { error: "quota_exceeded" },
+    });
+
     expect(overLimit.chat).not.toHaveBeenCalled();
     expect(storeDown.chat).not.toHaveBeenCalled();
+    expect(stringThrow.chat).not.toHaveBeenCalled();
   });
 
   it("model unavailable in Vietnamese", async () => {
