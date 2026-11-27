@@ -12,7 +12,7 @@ Authenticated users SHALL read every activity, anonymous callers SHALL read none
 File: `supabase/tests/activities.test.ts`
 - **GIVEN** two activities inserted by the service role and student Minh
 - **WHEN** Minh selects all activities, Minh inserts an activity, and an anonymous caller selects all activities
-- **THEN** Minh sees two, Minh's insert fails with SQLSTATE 42501, and the anonymous select fails with 42501 or returns no rows
+- **THEN** Minh sees both inserted activities among the catalogue, Minh's insert fails with SQLSTATE 42501, and the anonymous select fails with 42501 or returns no rows
 
 #### Scenario: catalogue checks
 File: `supabase/tests/activities.test.ts`
@@ -49,3 +49,18 @@ File: `supabase/tests/activities.test.ts`
 - **GIVEN** Minh has completed an activity
 - **WHEN** the service role deletes that activity
 - **THEN** the delete fails with SQLSTATE 23503 and Minh's completed row remains
+
+### Requirement: Twelve example activities are seeded
+After migrations the catalogue SHALL contain the 12 example activities of the design, each marked `is_example`, with a valid category, a non-empty summary of at most 200 characters, and 2 or 3 skills; applying the seed again SHALL add no rows.
+
+#### Scenario: seeded catalogue
+File: `supabase/tests/example-activities.test.ts`
+- **GIVEN** a freshly migrated database and student Minh
+- **WHEN** Minh selects all activities
+- **THEN** there are 12, all with `is_example` true, one titled `Reading Buddies` in category `service`, and every summary is 1–200 characters
+
+#### Scenario: running the seed twice
+File: `supabase/tests/example-activities.test.ts`
+- **GIVEN** a freshly migrated database
+- **WHEN** the seed migration file is executed again as the service role
+- **THEN** there are still 12 activities
