@@ -10,6 +10,11 @@ const en = {
   "nav.progress": "Progress",
   "nav.linkup": "LinkUp",
   "nav.settings": "Settings",
+  "nav.counselor": "Counselor",
+  "nav.partner": "Partner",
+  "nav.admin": "Admin",
+  "nav.signOut": "Sign out",
+  "nav.language": "Language",
   "landing.headline": "Discover yourself. Find a direction. Try it for real.",
   "landing.subhead":
     "A short quiz, a career map and five-minute tasters that turn curiosity into a plan.",
@@ -99,6 +104,11 @@ const vi: Record<MessageKey, string> = {
   "nav.progress": "Tiến trình",
   "nav.linkup": "Kết nối",
   "nav.settings": "Cài đặt",
+  "nav.counselor": "Tư vấn",
+  "nav.partner": "Đối tác",
+  "nav.admin": "Quản trị",
+  "nav.signOut": "Đăng xuất",
+  "nav.language": "Ngôn ngữ",
   "landing.headline": "Hiểu mình. Tìm hướng đi. Thử thật.",
   "landing.subhead":
     "Bài trắc nghiệm ngắn, bản đồ nghề nghiệp và các món thử năm phút biến tò mò thành kế hoạch.",
