@@ -9,7 +9,7 @@ export const AXES = [
 
 export type Axis = (typeof AXES)[number];
 
-const STRENGTH_TO_AXIS: Record<string, Axis> = {
+export const STRENGTH_TO_AXIS: Record<string, Axis> = {
   analysis: "Analytical",
   "problem-solving": "Analytical",
   research: "Analytical",
