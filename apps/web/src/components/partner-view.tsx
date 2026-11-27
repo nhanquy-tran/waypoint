@@ -1,6 +1,7 @@
 import { t } from "@waypoint/shared";
 
 export type PartnerOrganisation = {
+  id?: string;
   name: string;
   logoEmoji: string;
   blurb: string;
@@ -20,16 +21,20 @@ export type PartnerViewProps = {
   locale: "en" | "vi";
   organisation: PartnerOrganisation | null;
   stats: PartnerActivityStat[];
+  action?: (formData: FormData) => void | Promise<void>;
 };
 
-export function PartnerView({ locale, organisation, stats }: PartnerViewProps) {
+export function PartnerView({ locale, organisation, stats, action }: PartnerViewProps) {
   return (
     <div>
       <h1>{t(locale, "nav.partner")}</h1>
 
       {organisation === null && <p>{t(locale, "partner.createIntro")}</p>}
 
-      <form method="post">
+      <form method="post" action={action}>
+        {organisation?.id !== undefined && (
+          <input type="hidden" name="id" value={organisation.id} />
+        )}
         <label>
           {t(locale, "partner.name")}
           <input name="name" maxLength={80} defaultValue={organisation?.name ?? ""} />

@@ -157,11 +157,13 @@ export function StudentDetail({
   student,
   savedActivities,
   note,
+  action,
 }: {
   locale: "en" | "vi";
   student: Student;
   savedActivities: { title: string; status: string }[];
   note: string;
+  action?: (formData: FormData) => void | Promise<void>;
 }) {
   return (
     <div>
@@ -188,7 +190,8 @@ export function StudentDetail({
         </ul>
       </section>
 
-      <form method="post">
+      <form method="post" action={action}>
+        <input type="hidden" name="studentId" value={student.id} />
         <h2>{t(locale, "counselor.review")}</h2>
         <label>
           <input
