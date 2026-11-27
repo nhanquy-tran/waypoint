@@ -73,4 +73,15 @@ describe("ActivitiesList", () => {
     expect(html).toContain(text("en", "activities.empty"));
     expect(html).not.toContain("Number Puzzles Club");
   });
+
+  // Gate fix (#146 review): saved activities can change status or be removed.
+  it("saved activities offer status and remove forms", () => {
+    const html = renderToStaticMarkup(
+      <ActivitiesList locale="en" activities={activities} saved={saved} tab="all" query="" />,
+    );
+    expect(html).toContain('name="kind" value="status"');
+    expect(html).toContain('name="kind" value="remove"');
+    expect(html).toContain('<select name="status"');
+    expect(html).toContain(text("en", "activities.remove"));
+  });
 });
