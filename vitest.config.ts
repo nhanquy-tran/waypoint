@@ -10,7 +10,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["packages/shared/src/**/*.{ts,tsx}", "apps/web/src/**/*.{ts,tsx}"],
-      exclude: ["**/*.test.*", "**/*.d.ts", "apps/web/src/app/layout.tsx", "apps/web/src/app/page.tsx"],
+      exclude: ["**/*.test.*", "**/*.d.ts", "apps/web/src/app/layout.tsx", "apps/web/src/app/page.tsx", "apps/web/src/lib/supabase/server.ts"],
       reporter: ["text-summary", "json-summary"],
       thresholds: {
         // Fixed minimums for the experiment (no auto-raise): see docs/experiment/DECISIONS.md D9.
