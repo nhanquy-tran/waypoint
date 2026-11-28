@@ -77,8 +77,11 @@ describe("QuizView", () => {
     // team is the single question at step 2 with 5 options, rendered as radio buttons.
     expect(html.split('type="radio"').length - 1).toBe(5);
 
-    // Nothing chosen, so the next button is disabled.
-    expect(html).toContain("disabled");
+    // Gate arbitration (#155): Next always submits; an incomplete step keeps the student on it (MODIFIED spec).
+    expect(html).toMatch(/<button[^>]*name="go"[^>]*>|<button[^>]*value="next"[^>]*name="go"/);
+    expect(html).toMatch(/<button[^>]*value="next"/);
+    // Gate fix (#155): each option submits its own id, not "on".
+    expect(html).toContain('value="build"');
 
     // Step 2 has a back link.
     expect(html).toContain("<a");

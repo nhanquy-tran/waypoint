@@ -15,7 +15,7 @@ File: `apps/web/src/lib/quiz/steps.test.ts`
 - **THEN** interests stay `coding`, `maths`, `music` after the first toggle, become `coding`, `music` after the second, team becomes `ideas`, and `canContinue` is true for each result and false for `[]`
 
 ### Requirement: A question step shows options, progress and notes
-`QuizView` on a question SHALL show `n/6`, the options as checkboxes or radio buttons with the chosen ones checked, a note input per chosen interest, and a next button disabled when the choice is not complete.
+`QuizView` on a question SHALL show `n/6`, the options as checkboxes or radio buttons with the chosen ones checked, a note input per chosen interest, and a next button that submits the step; when the choice is not complete the student stays on the same step, so no client code is needed.
 
 #### Scenario: interests step in Vietnamese
 File: `apps/web/src/components/quiz-view.test.tsx`
@@ -27,7 +27,7 @@ File: `apps/web/src/components/quiz-view.test.tsx`
 File: `apps/web/src/components/quiz-view.test.tsx`
 - **GIVEN** locale `en`, step 2 (`team`) with nothing chosen
 - **WHEN** `QuizView` is rendered
-- **THEN** there are 5 radio buttons, the next button is disabled, and there is a back link
+- **THEN** there are 5 radio buttons, a next button named `go` with value `next`, and there is a back link
 
 ### Requirement: The review step lists every answer and the chat panel is shown
 On `"review"` the view SHALL list each question with its chosen labels and notes and a submit button; on every step it SHALL show the chat messages, the message input and the privacy line.
