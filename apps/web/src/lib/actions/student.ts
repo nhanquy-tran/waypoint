@@ -1,6 +1,6 @@
-import { validateProfile } from "@waypoint/shared";
+import { validateProfile, type QuizAnswers } from "@waypoint/shared";
 import { createAnthropicCaller } from "../ai/claude";
-import { generateCareerMap } from "../career-map/generate";
+import { generateCareerMap, type Deps } from "../career-map/generate";
 import { submitQuiz } from "../quiz/submit";
 import { activityAction } from "../activities/view";
 import type { SaveLinkupProfile, StudentRepo } from "../data/student-repo";
@@ -97,24 +97,7 @@ export async function submitQuizAction(
         const saved = await repo.saveQuizAnswers(value);
         if (!saved.ok) throw new Error(saved.error);
       },
-      generate: (value, lang) =>
-        generateCareerMap(
-          {
-            consumeMapQuota: async () => {
-              const quota = await repo.consumeQuota("map");
-              if (!quota.ok) throw new Error(quota.error);
-              return quota.value;
-            },
-            callModel: (req) => createAnthropicCaller().careerMap(req),
-            saveMap: async (source, map) => {
-              const saved = await repo.saveMap(source, map);
-              if (!saved.ok) throw new Error(saved.error);
-            },
-            log: () => undefined,
-          },
-          value,
-          lang,
-        ),
+      generate: (value, lang) => generateCareerMap(mapDeps(repo), value, lang),
     },
     answers,
     locale,
@@ -226,4 +209,73 @@ export async function linkupProfileAction(
   const result = await repo.saveLinkupProfile({ lookingFor, project, interests, strengths, visible });
   if (!result.ok) return { ok: false, error: result.error };
   return { ok: true };
+}
+
+function mapDeps(repo: StudentRepo): Deps {
+  return {
+    consumeMapQuota: async () => {
+      const quota = await repo.consumeQuota("map");
+      if (!quota.ok) throw new Error(quota.error);
+      return quota.value;
+    },
+    callModel: (req) => createAnthropicCaller().careerMap(req),
+    saveMap: async (source, map) => {
+      const saved = await repo.saveMap(source, map);
+      if (!saved.ok) throw new Error(saved.error);
+    },
+    log: () => undefined,
+  };
+}
+
+// Regenerating must never replace a map with the rule-based fallback (#161 review): when the generation flow
+// would save "rules" (quota used up, model down, bad output), it stops with the reason instead.
+export class RegenerateFallback extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
+}
+
+export function regenerateMapDeps(repo: StudentRepo): {
+  generate(answers: QuizAnswers, locale: Locale): Promise<unknown>;
+} {
+  return {
+    generate: (answers, locale) => {
+      const base = mapDeps(repo);
+      let reason = "error";
+      return generateCareerMap(
+        {
+          ...base,
+          log: (event, detail) => {
+            reason = event;
+            base.log(event, detail);
+          },
+          saveMap: async (source, map) => {
+            if (source === "rules") throw new RegenerateFallback(reason);
+            await base.saveMap(source, map);
+          },
+        },
+        answers,
+        locale,
+      );
+    },
+  };
+}
+
+export async function regenerateMapAction(
+  repo: StudentRepo,
+  locale: Locale,
+  deps: { generate(answers: QuizAnswers, locale: Locale): Promise<unknown> },
+): Promise<ActionResult> {
+  const saved = await repo.quizAnswers();
+  if (!saved.ok) return { ok: false, error: "unavailable" };
+  if (saved.value === null) return { ok: false, error: "no_answers" };
+  try {
+    await deps.generate(saved.value, locale);
+  } catch (error) {
+    if (error instanceof RegenerateFallback) {
+      return { ok: false, error: error.reason === "quota" ? "quota" : "ai_unavailable" };
+    }
+    return { ok: false, error: "map_failed" };
+  }
+  return { ok: true, redirect: "/career-map" };
 }
