@@ -26,22 +26,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Migration versions unique and newer than main; destructive SQL needs the owner
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: bash .github/scripts/check-migrations.sh
       - uses: ./.github/actions/setup
       - name: Typecheck, lint, tests with coverage minimums (ADR 0023)
         run: npm run check:ci
-      - name: Coverage by area
-        if: always() && hashFiles('coverage/coverage-summary.json') != ''
-        run: |
-          { echo "### Coverage by area"; echo; node .github/scripts/coverage-table.mjs; } >> "$GITHUB_STEP_SUMMARY"
-          if ! git diff --quiet vitest.config.ts; then
-            echo "::notice::Coverage rose above a minimum. Run npm run coverage and commit vitest.config.ts to raise it."
-          fi
       - name: Source-of-truth specs valid
         run: npx openspec validate --specs --strict --no-interactive
 
@@ -60,32 +47,12 @@ jobs:
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - run: npm run build
 
-  # A spec PR must pass the same spec eval the spec writer runs (size, Wiring, Access, risky design
-  # sections), so the gate cannot merge a spec that would overload a build.
-  spec-gate:
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'spec/')
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - uses: ./.github/actions/setup
-      - name: Spec eval for every change in this PR
-        env:
-          MODE: light
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          CHANGES=$(git diff --name-only "$BASE"...HEAD -- openspec/changes | grep -v '^openspec/changes/archive/' | cut -d/ -f3 | sort -u)
-          if [ -z "$CHANGES" ]; then echo "No OpenSpec change in this PR" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          FAIL=0
-          for c in $CHANGES; do
-            [ -d "openspec/changes/$c" ] || continue
-            node .github/scripts/factory-eval.mjs spec "$c" > /tmp/eval.md
-            { echo "### $c"; cat /tmp/eval.md; echo; } >> "$GITHUB_STEP_SUMMARY"
-            if grep -q '^- problem:' /tmp/eval.md; then FAIL=1; grep '^- problem:' /tmp/eval.md | sed "s/^- problem: /::error::$c: /"; fi
-          done
-          exit $FAIL
+  # Factory checks from nhanquy-tran/ai-factory: the spec gate on spec/* PRs, migration checks and the
+  # wiring check (pack nextjs-supabase) on PRs and factory-dispatched runs.
+  factory:
+    uses: nhanquy-tran/ai-factory/.github/workflows/checks.yml@v1
+    with:
+      factory_ref: v1
 
   secrets-scan:
     runs-on: ubuntu-latest

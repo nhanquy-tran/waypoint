@@ -76,3 +76,4 @@ Most gate fixes trace to gaps in the desktop-written specs, not to DeepSeek code
   - Risk-tiered review: risky spec PRs get the architect agent (`factory-architect.yml`) and the `risk-high` label; risky builds get stage 1 spec compliance and stage 2 code quality.
   - CI noise: main runs are no longer cancelled; the scheduler deletes phantom bot-triggered `pull_request` CI runs with no jobs.
   - Allowlists: `npx tsc`, `npx eslint`, `find`, `check-migrations.sh`, `destructive-sql.mjs` and the wiring check for the build agents; gate logs move to `.factory-tmp/` so the debugger can read them.
+- 2026-11-28: the factory moved to [nhanquy-tran/ai-factory](https://github.com/nhanquy-tran/ai-factory) `v1`. This repo keeps `.factory/config.yml`, `.factory/overlay/` and thin caller workflows; `.github/scripts/vercel-ignore.sh` stays (Vercel runs it). Reviews use DeepSeek while the Claude key is low (`FACTORY_REVIEW_PROVIDER=deepseek`).
