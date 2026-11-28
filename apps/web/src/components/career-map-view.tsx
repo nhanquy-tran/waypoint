@@ -18,6 +18,11 @@ const AXIS_LABELS: Record<Axis, MessageKey> = {
   Collaboration: "careerMap.axis.Collaboration",
 };
 
+// Matches layoutSkillsMap: technical skills first, then soft, numbered per theme (#159).
+function skillAnchor(themeId: string, index: number): string | undefined {
+  return index < 6 ? `skill-${themeId}-${index}` : undefined;
+}
+
 export function CareerMapView({
   locale,
   map,
@@ -60,15 +65,19 @@ export function CareerMapView({
 
           <h3>{t(locale, "careerMap.technicalSkills")}</h3>
           <ul>
-            {theme.technicalSkills.map((skill) => (
-              <li key={skill}>{skill}</li>
+            {theme.technicalSkills.map((skill, index) => (
+              <li key={skill} id={skillAnchor(theme.id, index)}>
+                {skill}
+              </li>
             ))}
           </ul>
 
           <h3>{t(locale, "careerMap.softSkills")}</h3>
           <ul>
-            {theme.softSkills.map((skill) => (
-              <li key={skill}>{skill}</li>
+            {theme.softSkills.map((skill, index) => (
+              <li key={skill} id={skillAnchor(theme.id, theme.technicalSkills.length + index)}>
+                {skill}
+              </li>
             ))}
           </ul>
         </section>
