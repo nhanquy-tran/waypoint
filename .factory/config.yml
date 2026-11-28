@@ -1,0 +1,21 @@
+# AI factory settings for Waypoint (see nhanquy-tran/ai-factory docs/adopting.md).
+factory: v1
+name: Waypoint
+packs: [nextjs-supabase]
+mode: light
+commands:
+  check: npm run check:ci
+  build: npm run build
+  typecheck: npm run typecheck
+  lint_fix: cd apps/web && npx eslint --fix .
+paths:
+  migrations: supabase/migrations
+  protected: [docs/, .github/, .factory/, .env]
+  append_only: [packages/shared/src/i18n.ts, packages/shared/src/index.ts]
+risk:
+  sensitive: [auth, profiles, linkup, ai-gateway, data-retention, database-schema]
+models:
+  build: { provider: deepseek, model: deepseek-v4-pro, min_balance_usd: 5 }
+  review: { provider: anthropic, model: claude-sonnet-5-5 }
+scheduler: { enabled: true, max_parallel: 3, web_lanes: 2, min_queue: 5 }
+dashboard: { colour: "#2f8f6b" }
