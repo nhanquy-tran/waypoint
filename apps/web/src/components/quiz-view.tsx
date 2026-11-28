@@ -106,10 +106,12 @@ function ReviewStep({
 }) {
   return (
     <section>
-      {QUESTIONS.map((question) => (
+      {QUESTIONS.map((question, index) => (
         <section key={question.id}>
           <h2>{question.label[locale]}</h2>
-          <a href="#">{t(locale, "quiz.edit")}</a>
+          <a href={`/discover?step=${index}&draft=${encodeDraft(answers)}`}>
+            {t(locale, "quiz.edit")}
+          </a>
           <ul>
             {answerFor(question, answers).map((id) => {
               const option = question.options.find((o) => o.id === id);

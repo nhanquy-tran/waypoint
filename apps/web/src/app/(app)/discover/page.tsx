@@ -5,7 +5,14 @@ import { readFlash, resultRedirect } from "@/lib/actions/redirects";
 import { submitQuizAction } from "@/lib/actions/student";
 import { loadStudentContext } from "@/lib/app/student-page";
 import { createStudentRepo } from "@/lib/data/student-repo";
-import { applyStep, decodeDraft, encodeDraft, nextStepFrom, type Draft } from "@/lib/quiz/draft";
+import {
+  applyStep,
+  decodeDraft,
+  encodeDraft,
+  nextStepFrom,
+  showSavedReview,
+  type Draft,
+} from "@/lib/quiz/draft";
 import { createClient } from "@/lib/supabase/server";
 import { asStudentRepoClient } from "@/lib/supabase/repo-client";
 
@@ -44,7 +51,7 @@ export default async function DiscoverPage({
   const flash = readFlash(params);
   const saved = result.ok && result.value !== null ? result.value : null;
 
-  if (saved) {
+  if (saved && showSavedReview(params)) {
     return (
       <form action={submitQuiz}>
         <input type="hidden" name="answers" value={JSON.stringify(saved)} />

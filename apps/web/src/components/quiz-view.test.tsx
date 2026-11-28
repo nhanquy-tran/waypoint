@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { messages, QUESTIONS, type QuizAnswers } from "@waypoint/shared";
+import { encodeDraft } from "../lib/quiz/draft";
 import { QuizView } from "./quiz-view";
 
 // Read a dictionary value by string key; missing keys yield "" so the scenario
@@ -123,5 +124,15 @@ describe("QuizView", () => {
     expect(second).toBeGreaterThan(first);
 
     expect(html).toContain('name="message"');
+  });
+  it("review edit links reopen each question with the answers kept", () => {
+    const html = renderToStaticMarkup(
+      <QuizView locale="en" step="review" answers={completeAnswers} chat={{ messages: [] }} />,
+    );
+    const draft = encodeDraft(completeAnswers);
+    QUESTIONS.forEach((_, index) => {
+      expect(html).toContain(`href="/discover?step=${index}&amp;draft=${draft}"`);
+    });
+    expect(html).not.toContain('href="#"');
   });
 });

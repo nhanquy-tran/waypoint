@@ -171,3 +171,7 @@ export function nextStepFrom(
   if (!canContinue(question, valuesFor(question, draft))) return step;
   return step + 1 >= QUESTIONS.length ? "review" : step + 1;
 }
+
+export function showSavedReview(params: Record<string, string | string[] | undefined>): boolean {
+  return params.step === undefined;
+}

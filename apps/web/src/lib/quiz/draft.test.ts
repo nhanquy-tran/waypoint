@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Draft } from "./draft";
-import { applyStep, decodeDraft, encodeDraft, nextStepFrom } from "./draft";
+import { applyStep, decodeDraft, encodeDraft, nextStepFrom, showSavedReview } from "./draft";
 
 describe("draft", () => {
   it("round trip and cleaning", () => {
@@ -53,5 +53,14 @@ describe("draft", () => {
     };
     // Step 5 is the last question (goals); a complete answer moves forward to "review".
     expect(nextStepFrom(5, "next", draft)).toBe("review");
+  });
+});
+
+describe("showSavedReview", () => {
+  it("shows saved answers unless the student is stepping through an edit", () => {
+    expect(showSavedReview({})).toBe(true);
+    expect(showSavedReview({ error: "save_failed" })).toBe(true);
+    expect(showSavedReview({ step: "0", draft: "x" })).toBe(false);
+    expect(showSavedReview({ step: "2" })).toBe(false);
   });
 });
