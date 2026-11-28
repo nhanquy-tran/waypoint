@@ -21,3 +21,18 @@ File: `apps/web/src/lib/actions/regenerate.test.ts`
 - **GIVEN** a repository with no answers, one that returns `unavailable`, and one with answers but a `generate` that throws
 - **WHEN** `regenerateMapAction` is called on each
 - **THEN** the results are `no_answers` (generate not called), `unavailable`, and `map_failed`
+
+### Requirement: Regenerating never replaces a map with the rule-based fallback
+When the daily map limit is used up, the AI is unavailable or its output is invalid, regenerating SHALL save nothing, keep the current map, and return `quota` (limit reached) or `ai_unavailable` (any other fallback reason), shown to the student in their language.
+
+#### Scenario: at the daily limit nothing is saved and the reason is quota
+File: `apps/web/src/lib/actions/regenerate-fallback.test.ts`
+- **GIVEN** saved answers and a repository whose map quota is used up
+- **WHEN** `regenerateMapAction` runs with `regenerateMapDeps`
+- **THEN** no map is saved and the result is `quota`
+
+#### Scenario: other fallback reasons become ai_unavailable
+File: `apps/web/src/lib/actions/regenerate-fallback.test.ts`
+- **GIVEN** a generation that stops with a fallback reason other than the quota
+- **WHEN** `regenerateMapAction` runs
+- **THEN** the result is `ai_unavailable`

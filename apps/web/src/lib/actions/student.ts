@@ -227,11 +227,37 @@ function mapDeps(repo: StudentRepo): Deps {
   };
 }
 
+// Regenerating must never replace a map with the rule-based fallback (#161 review): when the generation flow
+// would save "rules" (quota used up, model down, bad output), it stops with the reason instead.
+export class RegenerateFallback extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
+}
+
 export function regenerateMapDeps(repo: StudentRepo): {
   generate(answers: QuizAnswers, locale: Locale): Promise<unknown>;
 } {
   return {
-    generate: (answers, locale) => generateCareerMap(mapDeps(repo), answers, locale),
+    generate: (answers, locale) => {
+      const base = mapDeps(repo);
+      let reason = "error";
+      return generateCareerMap(
+        {
+          ...base,
+          log: (event, detail) => {
+            reason = event;
+            base.log(event, detail);
+          },
+          saveMap: async (source, map) => {
+            if (source === "rules") throw new RegenerateFallback(reason);
+            await base.saveMap(source, map);
+          },
+        },
+        answers,
+        locale,
+      );
+    },
   };
 }
 
@@ -245,7 +271,10 @@ export async function regenerateMapAction(
   if (saved.value === null) return { ok: false, error: "no_answers" };
   try {
     await deps.generate(saved.value, locale);
-  } catch {
+  } catch (error) {
+    if (error instanceof RegenerateFallback) {
+      return { ok: false, error: error.reason === "quota" ? "quota" : "ai_unavailable" };
+    }
     return { ok: false, error: "map_failed" };
   }
   return { ok: true, redirect: "/career-map" };

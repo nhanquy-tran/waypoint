@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { studentShape, t, themeShape } from "@waypoint/shared";
 import { CareerMapView } from "@/components/career-map-view";
-import { resultRedirect } from "@/lib/actions/redirects";
+import { readFlash, resultRedirect } from "@/lib/actions/redirects";
 import { regenerateMapAction, regenerateMapDeps } from "@/lib/actions/student";
 import { loadStudentContext } from "@/lib/app/student-page";
 import { createStudentRepo } from "@/lib/data/student-repo";
@@ -24,8 +24,25 @@ async function regenerateMap(formData: FormData) {
   redirect(resultRedirect("/career-map", result));
 }
 
-export default async function CareerMapPage() {
+const REGENERATE_ERRORS = {
+  quota: "careerMap.error.quota",
+  ai_unavailable: "careerMap.error.aiUnavailable",
+  no_answers: "careerMap.error.noAnswers",
+  map_failed: "careerMap.error.failed",
+  unavailable: "careerMap.error.failed",
+} as const;
+
+export default async function CareerMapPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { repo, locale } = await loadStudentContext();
+  const flash = readFlash(await searchParams);
+  const errorKey =
+    flash.error !== null && flash.error in REGENERATE_ERRORS
+      ? REGENERATE_ERRORS[flash.error as keyof typeof REGENERATE_ERRORS]
+      : null;
   const [latest, answers] = await Promise.all([repo.latestMap(), repo.quizAnswers()]);
   if (!latest.ok || latest.value === null) redirect("/discover");
 
@@ -43,6 +60,7 @@ export default async function CareerMapPage() {
         studentShape={student}
         themeShape={theme}
       />
+      {errorKey !== null && <p role="alert">{t(locale, errorKey)}</p>}
       <form action={regenerateMap}>
         <button type="submit">{t(locale, "careerMap.regenerate")}</button>
         <p>{t(locale, "careerMap.regenerateLimit")}</p>
