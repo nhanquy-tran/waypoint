@@ -62,4 +62,18 @@ describe("PartnerView", () => {
     expect(nameInput).not.toBe("");
     expect(nameInput).not.toMatch(/value="[^"]+"/);
   });
+
+  it("categories are translated, completion is a percentage, and each form has a heading", () => {
+    const html = renderToStaticMarkup(
+      <PartnerView
+        locale="vi"
+        organisation={{ id: "o1", name: "Code Club", logoEmoji: "", blurb: "", contactEmail: "", website: "" }}
+        stats={[{ activityId: "a", title: "App Jam", saved: 4, completed: 1, students: 4 }]}
+      />,
+    );
+    expect(html).toContain(`<option value="technology">${text("vi", "activities.category.technology")}</option>`);
+    expect(html).toContain("25%");
+    expect(html).toContain(text("vi", "partner.profileTitle"));
+    expect(html).toContain(text("vi", "partner.addTitle"));
+  });
 });

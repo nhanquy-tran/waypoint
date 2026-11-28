@@ -93,4 +93,38 @@ describe("StudentDetail", () => {
     // Reflections are private and never rendered here.
     expect(html).not.toContain(text("en", "progress.private"));
   });
+
+});
+
+describe("staff readability", () => {
+  it("cohort themes and interests use their names, keeping the id for reference", () => {
+    const html = renderToStaticMarkup(
+      <CounselorView
+        locale="en"
+        summary={{
+          students: 1,
+          withMap: 1,
+          unreviewed: 0,
+          needsDiscussion: 0,
+          topThemes: [{ id: "stem-engineering", count: 2 }],
+          topInterests: [{ id: "coding", count: 1 }],
+        }}
+        students={[{ ...minh, themes: ["stem-engineering"] }]}
+        grade={null}
+        query=""
+      />,
+    );
+    expect(html).toContain("Science &amp; Engineering (2)");
+    expect(html).toContain("Technology &amp; Coding (1)");
+    expect(html).not.toContain(">stem-engineering");
+  });
+
+  it("student detail links back and explains empty sections", () => {
+    const html = renderToStaticMarkup(
+      <StudentDetail locale="vi" student={{ ...minh, themes: [] }} savedActivities={[]} note="" />,
+    );
+    expect(html).toContain('href="/counselor"');
+    expect(html).toContain(text("vi", "counselor.noThemes"));
+    expect(html).toContain(text("vi", "counselor.noSaved"));
+  });
 });

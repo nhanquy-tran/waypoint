@@ -1,5 +1,6 @@
 import { t } from "@waypoint/shared";
 import { ACTIVITY_CATEGORIES } from "../lib/actions/staff";
+import { categoryLabel } from "../lib/counselor/labels";
 
 export type PartnerOrganisation = {
   id?: string;
@@ -36,7 +37,7 @@ export function PartnerView({
   addActivityAction,
 }: PartnerViewProps) {
   return (
-    <div>
+    <div className="staff">
       <h1>{t(locale, "nav.partner")}</h1>
 
       {error ? (
@@ -47,7 +48,8 @@ export function PartnerView({
 
       {organisation === null && <p>{t(locale, "partner.createIntro")}</p>}
 
-      <form method="post" action={action}>
+      <form method="post" action={action} className="card">
+        <h2>{t(locale, "partner.profileTitle")}</h2>
         {organisation?.id !== undefined && (
           <input type="hidden" name="id" value={organisation.id} />
         )}
@@ -79,7 +81,8 @@ export function PartnerView({
       </form>
 
       {organisation !== null && (
-        <form method="post" action={addActivityAction}>
+        <form method="post" action={addActivityAction} className="card">
+          <h2>{t(locale, "partner.addTitle")}</h2>
           <input type="hidden" name="organisationId" value={organisation.id ?? ""} />
           <label>
             {t(locale, "partner.activityTitle")}
@@ -94,7 +97,7 @@ export function PartnerView({
             <select name="category" defaultValue={ACTIVITY_CATEGORIES[0]}>
               {ACTIVITY_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
-                  {category}
+                  {categoryLabel(category, locale)}
                 </option>
               ))}
             </select>
@@ -111,18 +114,18 @@ export function PartnerView({
         </form>
       )}
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "partner.activities")}</h2>
         {stats.length === 0 ? (
           <p>{t(locale, "partner.noActivities")}</p>
         ) : (
-          <ul>
+          <ul className="rows">
             {stats.map((stat) => {
               const completion =
                 stat.saved === 0 ? 0 : Math.round((100 * stat.completed) / stat.saved);
               return (
                 <li key={stat.activityId}>
-                  <span>{stat.title}</span>
+                  <strong>{stat.title}</strong>
                   <span>
                     {t(locale, "partner.saved")}: {stat.saved}
                   </span>
@@ -133,7 +136,7 @@ export function PartnerView({
                     {t(locale, "partner.students")}: {stat.students}
                   </span>
                   <span>
-                    {t(locale, "partner.completion")}: {completion}
+                    {t(locale, "partner.completion")}: {completion}%
                   </span>
                 </li>
               );
@@ -142,7 +145,7 @@ export function PartnerView({
         )}
       </section>
 
-      <p>{t(locale, "partner.anonymous")}</p>
+      <p className="hint">{t(locale, "partner.anonymous")}</p>
     </div>
   );
 }

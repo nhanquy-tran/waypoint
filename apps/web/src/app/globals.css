@@ -922,3 +922,116 @@ td {
     animation: none !important;
   }
 }
+
+/* ---------- Staff pages: counselor, partner, admin ---------- */
+.staff form.card {
+  max-width: 620px;
+  margin: 0 0 16px;
+}
+.staff .card h3 {
+  margin: 16px 0 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.staff .card > h2 + h3 {
+  margin-top: 0;
+}
+form.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  max-width: none;
+  margin: 8px 0 4px;
+}
+form.filters label {
+  display: grid;
+  gap: 4px;
+}
+form.filters input[type="search"] {
+  flex: 1 1 220px;
+  width: auto;
+}
+form.filters select {
+  width: auto;
+}
+.rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.rows > li:first-child {
+  border-top: 0;
+}
+.rows > li > :first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rows small {
+  color: var(--muted);
+}
+.rows form {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  max-width: none;
+}
+.rows form select {
+  width: auto;
+}
+.status {
+  color: var(--accent);
+  font-weight: 700;
+}
+.cards .meta [data-review="needs_discussion"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.cards .meta [data-review="none"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.back {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.back a {
+  text-decoration: none;
+}
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+body > header > nav:has(> ul > li:nth-child(9)) {
+  max-width: 1280px;
+}
+body > header > nav > ul:has(> li:nth-child(9)) a {
+  padding: 6px 7px;
+  font-size: 14px;
+}
+.staff form.card > h2 {
+  margin-top: 0;
+}
+@media (max-width: 900px) {
+  body > header > nav > p {
+    margin-right: auto;
+  }
+  body > header > nav > ul {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  body > header > nav > ul a {
+    padding: 5px 9px;
+    font-size: 14px;
+  }
+}

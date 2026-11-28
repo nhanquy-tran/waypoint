@@ -49,20 +49,23 @@ export function AdminView({ locale, overview, users, query, roleFilter, error, a
   );
 
   return (
-    <div>
+    <div className="staff">
       <h1>{t(locale, "nav.admin")}</h1>
 
       {error ? <p role="alert">{t(locale, "admin.error.failed")}</p> : null}
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "admin.overview")}</h2>
-        <ul>
-          <li>
-            {t(locale, "admin.usersByRole")}:{" "}
-            {ROLES.map(
-              (role) => `${t(locale, ROLE_LABELS[role])} ${overview.usersByRole[role]}`,
-            ).join(", ")}
-          </li>
+        <h3>{t(locale, "admin.usersByRole")}</h3>
+        <ul className="stats">
+          {ROLES.map((role) => (
+            <li key={role}>
+              {t(locale, ROLE_LABELS[role])}: {overview.usersByRole[role]}
+            </li>
+          ))}
+        </ul>
+        <h3>{t(locale, "admin.activity")}</h3>
+        <ul className="stats">
           <li>
             {t(locale, "admin.quizzes")}: {overview.quizzes}
           </li>
@@ -83,7 +86,7 @@ export function AdminView({ locale, overview, users, query, roleFilter, error, a
         </ul>
       </section>
 
-      <form method="get">
+      <form method="get" className="filters">
         <label>
           {t(locale, "admin.role")}
           <select name="roleFilter" defaultValue={roleFilter}>
@@ -100,24 +103,31 @@ export function AdminView({ locale, overview, users, query, roleFilter, error, a
           name="q"
           defaultValue={query}
           placeholder={t(locale, "admin.search")}
+          aria-label={t(locale, "admin.search")}
         />
         <button type="submit">{t(locale, "admin.filter")}</button>
       </form>
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "admin.users")}</h2>
         {visible.length === 0 ? (
           <p>{t(locale, "admin.noUsers")}</p>
         ) : (
-          <ul>
+          <ul className="rows">
             {visible.map((user) => (
               <li key={user.id}>
-                <span>{user.displayName}</span>
-                <span>{user.email}</span>
-                <span>{t(locale, ROLE_LABELS[user.role])}</span>
+                <span>
+                  <strong>{user.displayName}</strong>
+                  <br />
+                  <small>{user.email}</small>
+                </span>
                 <form method="post" action={action}>
                   <input type="hidden" name="userId" value={user.id} />
-                  <select name="role" defaultValue={user.role}>
+                  <select
+                    name="role"
+                    defaultValue={user.role}
+                    aria-label={`${t(locale, "admin.role")}: ${user.displayName}`}
+                  >
                     {ROLES.map((role) => (
                       <option key={role} value={role}>
                         {t(locale, ROLE_LABELS[role])}

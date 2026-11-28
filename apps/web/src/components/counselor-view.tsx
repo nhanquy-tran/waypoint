@@ -1,4 +1,5 @@
 import { t, type MessageKey } from "@waypoint/shared";
+import { interestLabel, themeLabel } from "../lib/counselor/labels";
 import { filterStudents, type Student } from "../lib/counselor/students";
 
 const GRADES = [6, 7, 8, 9, 10, 11, 12] as const;
@@ -49,12 +50,12 @@ export function CounselorView({
   const visible = filterStudents(students, grade, query);
 
   return (
-    <div>
+    <div className="staff">
       <h1>{t(locale, "nav.counselor")}</h1>
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "counselor.summary")}</h2>
-        <ul>
+        <ul className="stats">
           <li>
             {t(locale, "counselor.students")}: {summary.students}
           </li>
@@ -72,10 +73,10 @@ export function CounselorView({
         {summary.topThemes.length > 0 && (
           <div>
             <h3>{t(locale, "counselor.topThemes")}</h3>
-            <ul>
+            <ul className="chips">
               {summary.topThemes.map((theme) => (
-                <li key={theme.id}>
-                  {theme.id} ({theme.count})
+                <li key={theme.id} data-theme={theme.id}>
+                  {themeLabel(theme.id, locale)} ({theme.count})
                 </li>
               ))}
             </ul>
@@ -85,10 +86,10 @@ export function CounselorView({
         {summary.topInterests.length > 0 && (
           <div>
             <h3>{t(locale, "counselor.topInterests")}</h3>
-            <ul>
+            <ul className="chips">
               {summary.topInterests.map((interest) => (
-                <li key={interest.id}>
-                  {interest.id} ({interest.count})
+                <li key={interest.id} data-interest={interest.id}>
+                  {interestLabel(interest.id, locale)} ({interest.count})
                 </li>
               ))}
             </ul>
@@ -96,7 +97,7 @@ export function CounselorView({
         )}
       </section>
 
-      <form method="get">
+      <form method="get" className="filters">
         <label>
           {t(locale, "counselor.grade")}
           <select
@@ -116,33 +117,42 @@ export function CounselorView({
           name="q"
           defaultValue={query}
           placeholder={t(locale, "counselor.search")}
+          aria-label={t(locale, "counselor.search")}
         />
         <button type="submit">{t(locale, "counselor.filter")}</button>
       </form>
 
       {visible.length === 0 ? (
-        <p>{t(locale, "counselor.noStudents")}</p>
+        <p className="empty">{t(locale, "counselor.noStudents")}</p>
       ) : (
-        <ul>
+        <ul className="cards">
           {visible.map((student) => (
             <li key={student.id}>
-              <a href={`/counselor/students/${student.id}`}>
-                {student.displayName}
-              </a>
-              {student.grade !== null && (
-                <span>
-                  {t(locale, "counselor.grade")} {student.grade}
+              <p className="title">
+                <a href={`/counselor/students/${student.id}`}>{student.displayName}</a>
+              </p>
+              <p className="meta">
+                {student.grade !== null && (
+                  <span>
+                    {t(locale, "counselor.grade")} {student.grade}
+                  </span>
+                )}
+                <span data-review={student.hasMap ? (student.review ?? "none") : "no-map"}>
+                  {mapStatusLabel(locale, student)}
                 </span>
-              )}
-              <span>{mapStatusLabel(locale, student)}</span>
-              <span>
-                {t(locale, "counselor.saved")}: {student.saved}
-              </span>
-              <span>
-                {t(locale, "counselor.completed")}: {student.completed}
-              </span>
+              </p>
+              <p>
+                {t(locale, "counselor.saved")}: {student.saved} · {t(locale, "counselor.completed")}:{" "}
+                {student.completed}
+              </p>
               {student.themes.length > 0 && (
-                <span>{student.themes.join(", ")}</span>
+                <ul className="chips">
+                  {student.themes.map((theme) => (
+                    <li key={theme} data-theme={theme}>
+                      {themeLabel(theme, locale)}
+                    </li>
+                  ))}
+                </ul>
               )}
             </li>
           ))}
@@ -168,7 +178,10 @@ export function StudentDetail({
   action?: (formData: FormData) => void | Promise<void>;
 }) {
   return (
-    <div>
+    <div className="staff">
+      <p className="back">
+        <a href="/counselor">← {t(locale, "counselor.back")}</a>
+      </p>
       <h1>{student.displayName}</h1>
 
       {error ? (
@@ -177,28 +190,38 @@ export function StudentDetail({
         </p>
       ) : null}
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "counselor.themes")}</h2>
-        <ul>
-          {student.themes.map((theme) => (
-            <li key={theme}>{theme}</li>
-          ))}
-        </ul>
+        {student.themes.length === 0 ? (
+          <p>{t(locale, "counselor.noThemes")}</p>
+        ) : (
+          <ul className="chips">
+            {student.themes.map((theme) => (
+              <li key={theme} data-theme={theme}>
+                {themeLabel(theme, locale)}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "counselor.savedActivities")}</h2>
-        <ul>
-          {savedActivities.map((activity) => (
-            <li key={activity.title}>
-              <span>{activity.title}</span>
-              <span>{savedStatusLabel(locale, activity.status)}</span>
-            </li>
-          ))}
-        </ul>
+        {savedActivities.length === 0 ? (
+          <p>{t(locale, "counselor.noSaved")}</p>
+        ) : (
+          <ul className="rows">
+            {savedActivities.map((activity) => (
+              <li key={activity.title}>
+                <span>{activity.title}</span>
+                <span className="status">{savedStatusLabel(locale, activity.status)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <form method="post" action={action}>
+      <form method="post" action={action} className="card">
         <input type="hidden" name="studentId" value={student.id} />
         <h2>{t(locale, "counselor.review")}</h2>
         <label>

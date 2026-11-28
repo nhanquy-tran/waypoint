@@ -94,4 +94,12 @@ describe("ActivitiesList", () => {
     expect(html).toContain('name="query"');
     expect(html).toContain('value="club"');
   });
+
+  it("shows the category in the reader's language", () => {
+    const html = renderToStaticMarkup(
+      <ActivitiesList locale="vi" activities={activities} saved={{}} tab="all" query="" />,
+    );
+    expect(html).toContain(text("vi", "activities.category.academic"));
+    expect(html).not.toContain(">academic<");
+  });
 });

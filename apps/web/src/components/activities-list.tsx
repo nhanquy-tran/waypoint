@@ -1,4 +1,5 @@
 import { t, type MessageKey } from "@waypoint/shared";
+import { categoryLabel } from "../lib/counselor/labels";
 import {
   filterActivities,
   type Activity,
@@ -108,7 +109,7 @@ export function ActivitiesList({
                   {activity.isExample && (
                     <span>{t(locale, "activities.example")}</span>
                   )}
-                  <span>{activity.category}</span>
+                  <span>{categoryLabel(activity.category, locale)}</span>
                   <span>{activity.commitment}</span>
                 </p>
                 <p>{activity.summary}</p>
