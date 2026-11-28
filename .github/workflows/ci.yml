@@ -8,9 +8,11 @@ on:
   # The factory dispatches CI on its branch: PRs opened with the workflow token start no workflows.
   workflow_dispatch:
 
+# Every merge to main is checked to the end: cancelling them left 53 cancelled runs overnight that read
+# as failures. Branch runs still cancel when a newer push arrives.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -57,6 +59,33 @@ jobs:
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('apps/web/src/**', 'packages/shared/src/**') }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - run: npm run build
+
+  # A spec PR must pass the same spec eval the spec writer runs (size, Wiring, Access, risky design
+  # sections), so the gate cannot merge a spec that would overload a build.
+  spec-gate:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'spec/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Spec eval for every change in this PR
+        env:
+          MODE: light
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          CHANGES=$(git diff --name-only "$BASE"...HEAD -- openspec/changes | grep -v '^openspec/changes/archive/' | cut -d/ -f3 | sort -u)
+          if [ -z "$CHANGES" ]; then echo "No OpenSpec change in this PR" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          FAIL=0
+          for c in $CHANGES; do
+            [ -d "openspec/changes/$c" ] || continue
+            node .github/scripts/factory-eval.mjs spec "$c" > /tmp/eval.md
+            { echo "### $c"; cat /tmp/eval.md; echo; } >> "$GITHUB_STEP_SUMMARY"
+            if grep -q '^- problem:' /tmp/eval.md; then FAIL=1; grep '^- problem:' /tmp/eval.md | sed "s/^- problem: /::error::$c: /"; fi
+          done
+          exit $FAIL
 
   secrets-scan:
     runs-on: ubuntu-latest

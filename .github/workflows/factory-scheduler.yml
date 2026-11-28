@@ -1,0 +1,54 @@
+name: "Factory 6: scheduler"
+
+# Starts builds for `ready` issues when their dependencies are merged and a lane is free (database 1,
+# shared 1, web FACTORY_WEB_LANES), at most FACTORY_MAX_PARALLEL at once, and writes the "Factory state"
+# issue with the queue depth. Set the repo variable FACTORY_SCHEDULER=off to go back to dispatching by hand.
+
+on:
+  schedule:
+    - cron: "17,47 * * * *" # off :00/:30, where GitHub delays or drops most scheduled runs
+  pull_request:
+    types: [closed] # a merged spec makes an issue ready; a merged build frees its lane
+  workflow_run:
+    workflows: ["Factory 3: build"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print what would happen
+        type: boolean
+        default: false
+
+concurrency:
+  group: factory-scheduler
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: write # dispatches builds and deletes phantom CI runs
+
+jobs:
+  schedule:
+    if: vars.FACTORY_SCHEDULER != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Schedule
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_PARALLEL: ${{ vars.FACTORY_MAX_PARALLEL || 3 }}
+          WEB_LANES: ${{ vars.FACTORY_WEB_LANES || 2 }}
+          MIN_QUEUE: ${{ vars.FACTORY_MIN_QUEUE || 5 }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node .github/scripts/scheduler.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Delete phantom CI runs
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: bash .github/scripts/clean-ci-noise.sh | tee -a "$GITHUB_STEP_SUMMARY"

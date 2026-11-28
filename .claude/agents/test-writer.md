@@ -24,4 +24,6 @@ When the prompt says `Factory mode: light`: skip step 3 (no `acceptance/` tests)
 
 ## Shell
 
-Commands run from the repository root. Never prefix them with `cd`; pass paths instead (`npx vitest run apps/web/src/lib/x.test.ts`). Read files with the Read, Glob and Grep tools; the read-only shell commands `cat`, `head`, `tail`, `wc`, `grep` and `ls` are allowed too. Use only the commands your allowlist names: a denied command costs a turn, so do not retry it in another form (no `python3`, `sed -i` or `cp` scripts; use Edit and Write).
+Commands run from the repository root. Never prefix them with `cd` and never use absolute paths (`/home/runner/...`); pass relative paths instead (`npx vitest run apps/web/src/lib/x.test.ts`). Read files with the Read, Glob and Grep tools. Allowed: `cat`, `head`, `tail`, `wc`, `grep`, `ls`, `find`, `mkdir`, `npx vitest`, `npx tsc`, `npx eslint`, `npm run`, `npm test`, `git status`, `git rm`. Denied: `node -e`, `python3`, `git -C`, `git add`, `rm`, shell loops, `sed -i`, `cp`. A denied command costs a turn, so do not retry it in another form; use Edit and Write, and `git rm` to remove a file you created.
+
+Rendered HTML: `renderToStaticMarkup` escapes text, so `'` becomes `&#x27;` and `&` becomes `&amp;`. Use fixtures without apostrophes or ampersands, or assert on the escaped form. (Waypoint #79: the debugger had to fix this 8 times.)

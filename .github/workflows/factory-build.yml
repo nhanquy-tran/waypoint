@@ -122,6 +122,12 @@ jobs:
           fi
           echo "name=$CHANGE" >> "$GITHUB_OUTPUT"
           echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+          # Risk tier before the archive moves the change folder; a risky build gets two review stages.
+          LABELS=$(gh issue view "$ISSUE" --json labels -q '[.labels[].name] | join(",")')
+          RISK=$(node --input-type=module -e 'import { riskOf } from "./.github/scripts/risk-tier.mjs"; console.log(riskOf({ change: process.argv[1], labels: process.argv[2].split(",") }).risky ? "high" : "normal");' "$CHANGE" "$LABELS")
+          if [[ ",$LABELS," == *",risk-high,"* ]]; then RISK=high; fi
+          echo "risk=$RISK" >> "$GITHUB_OUTPUT"
+          echo "Risk tier: $RISK" >> "$GITHUB_STEP_SUMMARY"
           git checkout -b "factory/${ISSUE}"
           gh issue edit "$ISSUE" --remove-label ready --remove-label build-now --add-label in-progress
 
@@ -142,7 +148,7 @@ jobs:
           claude_args: |
             --model ${{ env.MODEL }}
             --permission-mode default
-            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(cd:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(grep:*),Bash(npx vitest:*),Bash(npm run typecheck:*),Bash(npm test:*),Bash(ls:*),Bash(mkdir:*)"
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(cd:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(grep:*),Bash(find:*),Bash(npx vitest:*),Bash(npx tsc:*),Bash(npx eslint:*),Bash(npm run:*),Bash(npm test:*),Bash(ls:*),Bash(mkdir:*),Bash(git status:*),Bash(git rm:*)"
 
       - name: Transcript (test-writer)
         if: always() && steps.test_writer.outputs.execution_file != ''
@@ -213,7 +219,7 @@ jobs:
           claude_args: |
             --model ${{ env.MODEL }}
             --permission-mode default
-            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(cd:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(grep:*),Bash(mkdir -p:*),Bash(npm run:*),Bash(npm test:*),Bash(npx vitest:*),Bash(npx openspec:*),Bash(npm install:*),Bash(ls:*),Bash(date:*),Bash(git status:*),Bash(git diff:*),Bash(git rm:*)"
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(cd:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(grep:*),Bash(find:*),Bash(mkdir -p:*),Bash(npm run:*),Bash(npm test:*),Bash(npx vitest:*),Bash(npx tsc:*),Bash(npx eslint:*),Bash(npx openspec:*),Bash(npm install:*),Bash(ls:*),Bash(date:*),Bash(git status:*),Bash(git diff:*),Bash(git rm:*),Bash(bash .github/scripts/check-migrations.sh:*),Bash(node .github/scripts/destructive-sql.mjs:*),Bash(node .github/scripts/wiring-check.mjs:*)"
             --disallowedTools "${{ steps.guardrails.outputs.deny }}"
 
       - name: Transcript (developer)
@@ -274,6 +280,8 @@ jobs:
           elif npx vitest run $FILES > /tmp/green.log 2>&1; then R="pass"
           else R="fail (see the run log)"; tail -n 40 /tmp/green.log; fi
           echo "result=$R" >> "$GITHUB_OUTPUT"
+          # Agents may only read inside the workspace; .factory-tmp/ is git-ignored.
+          mkdir -p .factory-tmp && cp /tmp/gate-tail.txt /tmp/check.log /tmp/green.log .factory-tmp/ 2>/dev/null || true
 
       - name: Debugger agent
         id: debugger
@@ -292,11 +300,11 @@ jobs:
           prompt: |
             Follow .claude/agents/debugger.md exactly.
             OpenSpec change: ${{ steps.change.outputs.name }}. Issue: #${{ matrix.issue }}.
-            Gate output: /tmp/gate-tail.txt and /tmp/green.log.
+            Gate output: .factory-tmp/gate-tail.txt, .factory-tmp/check.log and .factory-tmp/green.log.
           claude_args: |
             --model ${{ env.MODEL }}
             --permission-mode default
-            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(cd:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(grep:*),Bash(mkdir -p:*),Bash(npx vitest:*),Bash(npm run:*),Bash(git diff:*),Bash(git log:*),Bash(git status:*),Bash(git rm:*),Bash(ls:*)"
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(cd:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(grep:*),Bash(find:*),Bash(mkdir -p:*),Bash(npx vitest:*),Bash(npx tsc:*),Bash(npx eslint:*),Bash(npm run:*),Bash(git diff:*),Bash(git log:*),Bash(git status:*),Bash(git rm:*),Bash(ls:*),Bash(bash .github/scripts/check-migrations.sh:*),Bash(node .github/scripts/wiring-check.mjs:*)"
             --disallowedTools "Edit(docs/**),Write(docs/**),Edit(.github/**),Write(.github/**),Bash(git rm supabase/migrations:*)"
 
       - name: Transcript (debugger)
@@ -375,10 +383,15 @@ jobs:
         if: always() && steps.pr.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          RISK: ${{ steps.change.outputs.risk || 'normal' }}
         run: |
           PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "factory/${ISSUE}" --state open --json number -q '.[0].number')
           gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "factory/${ISSUE}" || echo "Could not dispatch CI"
-          if [ -n "$PR" ]; then gh workflow run factory-review.yml --repo "$GITHUB_REPOSITORY" --ref main -f pr="$PR" || echo "Could not dispatch the review"; fi
+          if [ -n "$PR" ] && [ "$RISK" = "high" ]; then
+            gh label create risk-high --repo "$GITHUB_REPOSITORY" --color B60205 --description "Risk tier high: architect review on the spec, two review stages on the build" > /dev/null 2>&1 || true
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label risk-high || true
+          fi
+          if [ -n "$PR" ]; then gh workflow run factory-review.yml --repo "$GITHUB_REPOSITORY" --ref main -f pr="$PR" -f risk="$RISK" || echo "Could not dispatch the review"; fi
 
       - name: Flag failure on the issue
         if: failure() && steps.tests.outcome != 'success' && steps.change.outputs.name != ''

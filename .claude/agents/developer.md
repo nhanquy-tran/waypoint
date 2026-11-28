@@ -30,4 +30,6 @@ Read only: `CLAUDE.md` (and the `CLAUDE.md` of the area you touch), `docs/platfo
 
 ## Shell
 
-Commands run from the repository root. Never prefix them with `cd`; pass paths instead (`npx vitest run apps/web/src/lib/x.test.ts`). Read files with the Read, Glob and Grep tools; the read-only shell commands `cat`, `head`, `tail`, `wc`, `grep` and `ls` are allowed too. Use only the commands your allowlist names: a denied command costs a turn, so do not retry it in another form (no `python3`, `sed -i` or `cp` scripts; use Edit and Write).
+Commands run from the repository root. Never prefix them with `cd` and never use absolute paths (`/home/runner/...`); pass relative paths instead (`npx vitest run apps/web/src/lib/x.test.ts`). Read files with the Read, Glob and Grep tools. Allowed: `cat`, `head`, `tail`, `wc`, `grep`, `ls`, `find`, `mkdir -p`, `date`, `npm run`, `npm test`, `npm install`, `npx vitest`, `npx tsc`, `npx eslint`, `npx openspec`, `git status`, `git diff`, `git rm`, `bash .github/scripts/check-migrations.sh`, `node .github/scripts/destructive-sql.mjs`, `node .github/scripts/wiring-check.mjs`. Denied: `node -e`, `python3`, `git -C`, shell loops, `sed -i`, `cp`. A denied command costs a turn, so do not retry it in another form; use Edit and Write.
+
+`npm run check` includes the wiring check: the root layout imports a stylesheet, every form has an action, every new page is linked from the nav or another page. Wire what the change's `## Wiring` section says in this change.

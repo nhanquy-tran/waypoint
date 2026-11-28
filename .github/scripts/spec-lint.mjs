@@ -53,11 +53,56 @@ function changedRequirements(root, change) {
 // Sections a risky change's design.md must have (ADR 0022); "None." is a valid answer.
 export const DESIGN_SECTIONS = ["Data model", "Contracts", "Failure modes", "Alternatives", "ADR impact"];
 
+// Size gate (factory review of 28 Nov 2026, F5). Counts backticked camelCase or PascalCase names
+// (functions, actions, components, types), not data ids. Calibrated on Waypoint's 57 changes: the two
+// items too big for one build named 21 and 18; every other change named 8 or fewer.
+export const MAX_NAMES = 12;
+export const WARN_NAMES = 8;
+export const MAX_PAGES = 2;
+export const LIGHT_SCENARIOS = 12;
+
+export function sizeOf(text) {
+  const names = new Set(
+    [...text.matchAll(/`([A-Za-z_]\w*)(?:\(|`)/g)].map((m) => m[1]).filter((n) => /[a-z][A-Z]|^[A-Z][a-z]/.test(n)),
+  );
+  const pages = new Set([...text.matchAll(/apps\/web\/src\/app\/[\w./()[\]-]*page\.tsx/g)].map((m) => m[0]));
+  return { names: names.size, pages: pages.size };
+}
+
+// Sections that answer the gaps behind the night's gate fixes; "None." is a valid answer on each line.
+export const SECTION_LINES = {
+  Wiring: ["Forms:", "Navigation:"],
+  Access: ["Read:", "Write:", "Filter:", "Volume:", "Access columns:"],
+};
+const hasUi = (plan) => /\.tsx\b|apps\/web\/src\/app\//.test(plan);
+const hasData = (plan) => /supabase\/migrations|lib\/data\/|\bRLS\b|\.from\(|\.rpc\(/.test(plan);
+
+function sectionProblems(design, section) {
+  const lines = design.split("\n");
+  const start = lines.findIndex((l) => new RegExp(`^##\\s+${section}\\b`).test(l));
+  if (start === -1) return [`design.md lacks \`## ${section}\` (${SECTION_LINES[section].join(" ")})`];
+  const end = lines.findIndex((l, i) => i > start && /^##\s/.test(l));
+  const body = lines.slice(start + 1, end === -1 ? undefined : end).join("\n");
+  return SECTION_LINES[section]
+    .filter((label) => !new RegExp(`^\\s*(?:[-*]\\s*)?\\**${label.slice(0, -1)}\\**:`, "im").test(body))
+    .map((label) => `design.md \`## ${section}\` has no \`${label}\` line`);
+}
+
 export function lintChange({ root = ".", change, light = false, risky = false }) {
   const problems = [];
   const warnings = [];
   const dir = join(root, "openspec", "changes", change);
-  const proposal = existsSync(join(dir, "proposal.md")) ? readFileSync(join(dir, "proposal.md"), "utf8") : "";
+  const read = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), "utf8") : "");
+  const proposal = read("proposal.md");
+  const design = read("design.md");
+  const plan = proposal + "\n" + design + "\n" + read("tasks.md");
+
+  const size = sizeOf(proposal + "\n" + design);
+  if (size.names > MAX_NAMES) problems.push(`too large for one build: ${size.names} named functions, actions or types (limit ${MAX_NAMES}); split the issue`);
+  else if (size.names > WARN_NAMES) warnings.push(`${size.names} named functions, actions or types; above ${WARN_NAMES} builds often need the debugger`);
+  if (size.pages > MAX_PAGES) problems.push(`too large for one build: ${size.pages} pages (limit ${MAX_PAGES}); split the issue`);
+  if (hasUi(plan)) problems.push(...sectionProblems(design, "Wiring"));
+  if (hasData(plan)) problems.push(...sectionProblems(design, "Access"));
   if (!/^Depends on:/m.test(proposal)) problems.push("proposal.md has no `Depends on:` line");
   const touchesLine = /^Touches:(.*)$/m.exec(proposal);
   if (!touchesLine) problems.push("proposal.md has no `Touches:` line");
@@ -93,13 +138,12 @@ export function lintChange({ root = ".", change, light = false, risky = false })
   }
 
   if (risky) {
-    const design = existsSync(join(dir, "design.md")) ? readFileSync(join(dir, "design.md"), "utf8") : "";
     for (const section of DESIGN_SECTIONS) {
       if (!new RegExp(`^##\\s+${section}\\b`, "im").test(design)) problems.push(`design.md lacks \`## ${section}\` (required for risky changes)`);
     }
   }
 
-  const limit = light ? 20 : 30;
+  const limit = light ? LIGHT_SCENARIOS : 30;
   if (scenarios > limit) problems.push(`${scenarios} scenarios; the ${light ? "light-mode" : "full-mode"} limit is ${limit} (split the issue)`);
 
   const mine = changedRequirements(root, change);
