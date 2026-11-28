@@ -7,6 +7,7 @@ import {
   type MessageKey,
 } from "@waypoint/shared";
 import { RadarChart } from "./radar-chart";
+import { SkillsMap } from "./skills-map";
 
 const AXIS_LABELS: Record<Axis, MessageKey> = {
   Analytical: "careerMap.axis.Analytical",
@@ -16,6 +17,11 @@ const AXIS_LABELS: Record<Axis, MessageKey> = {
   Technical: "careerMap.axis.Technical",
   Collaboration: "careerMap.axis.Collaboration",
 };
+
+// Matches layoutSkillsMap: technical skills first, then soft, numbered per theme (#159).
+function skillAnchor(themeId: string, index: number): string | undefined {
+  return index < 6 ? `skill-${themeId}-${index}` : undefined;
+}
 
 export function CareerMapView({
   locale,
@@ -41,6 +47,8 @@ export function CareerMapView({
 
       <RadarChart locale={locale} studentShape={studentShape} themeShape={themeShape} />
 
+      <SkillsMap locale={locale} map={map} />
+
       {themes.map((theme) => (
         <section key={theme.id}>
           <h2>
@@ -57,15 +65,19 @@ export function CareerMapView({
 
           <h3>{t(locale, "careerMap.technicalSkills")}</h3>
           <ul>
-            {theme.technicalSkills.map((skill) => (
-              <li key={skill}>{skill}</li>
+            {theme.technicalSkills.map((skill, index) => (
+              <li key={skill} id={skillAnchor(theme.id, index)}>
+                {skill}
+              </li>
             ))}
           </ul>
 
           <h3>{t(locale, "careerMap.softSkills")}</h3>
           <ul>
-            {theme.softSkills.map((skill) => (
-              <li key={skill}>{skill}</li>
+            {theme.softSkills.map((skill, index) => (
+              <li key={skill} id={skillAnchor(theme.id, theme.technicalSkills.length + index)}>
+                {skill}
+              </li>
             ))}
           </ul>
         </section>

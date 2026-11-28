@@ -78,6 +78,8 @@ const en = {
   "quiz.error.save_failed": "We couldn't save your answers. Please try again.",
   "quiz.error.map_failed": "We couldn't build your career map right now.",
   "careerMap.title": "Your career map",
+  "careerMap.skillsMapTitle": "Your skills map",
+  "careerMap.you": "You",
   "careerMap.radarTitle": "How your answers compare with your themes",
   "careerMap.radarDesc":
     "A radar chart comparing the shape of your quiz answers with the shape of your career themes on six axes.",
@@ -407,6 +409,8 @@ const vi: Record<MessageKey, string> = {
   "quiz.error.save_failed": "Không lưu được câu trả lời của bạn. Hãy thử lại.",
   "quiz.error.map_failed": "Chưa thể tạo bản đồ nghề nghiệp của bạn ngay bây giờ.",
   "careerMap.title": "Bản đồ nghề nghiệp của bạn",
+  "careerMap.skillsMapTitle": "Bản đồ kỹ năng của bạn",
+  "careerMap.you": "Bạn",
   "careerMap.radarTitle": "Câu trả lời của bạn so với các hướng đi",
   "careerMap.radarDesc":
     "Biểu đồ radar so sánh hình dạng câu trả lời của bạn với hình dạng các hướng nghề nghiệp trên sáu trục.",
