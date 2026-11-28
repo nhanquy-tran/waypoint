@@ -369,6 +369,46 @@ svg:has(.skills-map-centre) text {
   fill: var(--radar-themes);
 }
 
+/* Taster pages: the whole page is a form, so it is not width-limited; order items read label then box. */
+form:has(> [data-feelings]) {
+  display: block;
+  max-width: none;
+}
+form:has(> [data-feelings]) > section {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+label[data-order-item] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+label[data-order-item] input {
+  width: 80px !important;
+  flex: none;
+}
+[data-feelings] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: none;
+}
+[data-feelings] a {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--fg);
+  font-weight: 600;
+}
+[data-feelings] a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

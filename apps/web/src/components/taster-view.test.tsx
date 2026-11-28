@@ -74,4 +74,23 @@ describe("TasterView", () => {
     expect(html).toContain(escapeHtml(text("en", "try.notFound")));
     expect(html).toContain('href="/try"');
   });
+  it("a check button submits the answers and the feelings are links", () => {
+    const html = renderToStaticMarkup(<TasterView locale="en" id="maths" />);
+    expect(html).toContain('<form method="get"');
+    expect(html).toContain(escapeHtml(text("en", "try.check")));
+    expect(html).not.toContain('type="button"');
+    expect(html).toContain('href="/activities"');
+  });
+
+  it("order items show their label before the position box", () => {
+    const maths = TASTERS.find((taster) => taster.id === "maths")!;
+    const order = maths.questions.find((question) => question.kind === "order")!;
+    const html = renderToStaticMarkup(<TasterView locale="en" id="maths" />);
+    if (order.kind !== "order") throw new Error("expected an order question");
+    const item = order.items[0];
+    const label = html.indexOf(escapeHtml(item.label.en));
+    const input = html.indexOf(`name="${order.id}-${item.id}"`);
+    expect(label).toBeGreaterThan(-1);
+    expect(input).toBeGreaterThan(label);
+  });
 });

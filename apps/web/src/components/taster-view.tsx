@@ -28,7 +28,7 @@ export function TasterView({
   const result = checked ? checkTaster(id, answers) : undefined;
 
   return (
-    <div>
+    <form method="get">
       <Link href="/try">{t(locale, "try.back")}</Link>
       <h1>{taster.title[locale]}</h1>
       <p>{taster.read[locale]}</p>
@@ -39,19 +39,36 @@ export function TasterView({
           {question.kind === "choice"
             ? question.options.map((option) => (
                 <label key={option.id}>
-                  <input type="radio" name={question.id} value={option.id} />
+                  <input
+                    type="radio"
+                    name={question.id}
+                    value={option.id}
+                    defaultChecked={answers[question.id] === option.id}
+                  />
                   {option.label[locale]}
                 </label>
               ))
-            : question.items.map((item) => (
-                <label key={item.id}>
-                  <input
-                    type="number"
-                    name={`${question.id}-${item.id}`}
-                  />
-                  {item.label[locale]}
-                </label>
-              ))}
+            : [
+                <p key="hint">{t(locale, "try.orderHint")}</p>,
+                ...[...question.items]
+                  .sort((a, b) => a.id.localeCompare(b.id))
+                  .map((item) => {
+                    const given = answers[question.id];
+                    const position = Array.isArray(given) ? given.indexOf(item.id) + 1 : 0;
+                    return (
+                      <label key={item.id} data-order-item="">
+                        {item.label[locale]}
+                        <input
+                          type="number"
+                          min={1}
+                          max={question.items.length}
+                          name={`${question.id}-${item.id}`}
+                          defaultValue={position > 0 ? position : undefined}
+                        />
+                      </label>
+                    );
+                  }),
+              ]}
         </section>
       ))}
 
@@ -70,11 +87,17 @@ export function TasterView({
         </section>
       )}
 
+      <button type="submit" name="check" value="1">
+        {t(locale, "try.check")}
+      </button>
+
       <p>{taster.tryAtHome[locale]}</p>
 
-      <a href="/activities">{t(locale, "try.feel.more")}</a>
-      <button type="button">{t(locale, "try.feel.ok")}</button>
-      <Link href="/try">{t(locale, "try.feel.no")}</Link>
-    </div>
+      <p data-feelings="">
+        <Link href="/activities">{t(locale, "try.feel.more")}</Link>
+        <Link href="/try">{t(locale, "try.feel.ok")}</Link>
+        <Link href="/try">{t(locale, "try.feel.no")}</Link>
+      </p>
+    </form>
   );
 }
