@@ -3,14 +3,13 @@ import {
   t,
   type MessageKey,
   type Question,
-  type QuizAnswers,
 } from "@waypoint/shared";
-import { canContinue } from "../lib/quiz/steps";
+import { encodeDraft, type Draft } from "../lib/quiz/draft";
 
 export type QuizViewProps = {
   locale: "en" | "vi";
   step: number | "review";
-  answers: QuizAnswers;
+  answers: Draft;
   chat: { messages: { role: string; text: string }[] };
   error?: string | null;
 };
@@ -21,16 +20,16 @@ const ERROR_KEYS: Record<string, MessageKey> = {
   map_failed: "quiz.error.map_failed",
 };
 
-function answerFor(question: Question, answers: QuizAnswers): string[] {
+function answerFor(question: Question, answers: Draft): string[] {
   switch (question.id) {
     case "interests":
-      return answers.interests;
+      return answers.interests ?? [];
     case "strengths":
-      return answers.strengths;
+      return answers.strengths ?? [];
     case "values":
-      return answers.values;
+      return answers.values ?? [];
     case "goals":
-      return answers.goals;
+      return answers.goals ?? [];
     case "team":
       return answers.team ? [answers.team] : [];
     case "style":
@@ -45,10 +44,11 @@ function QuestionStep({
 }: {
   locale: "en" | "vi";
   step: number;
-  answers: QuizAnswers;
+  answers: Draft;
 }) {
   const question = QUESTIONS[step];
   const chosen = answerFor(question, answers);
+  const backHref = `?step=${step - 1}&draft=${encodeDraft(answers)}`;
 
   return (
     <section>
@@ -65,7 +65,7 @@ function QuestionStep({
         <label key={option.id}>
           <input
             type={question.kind === "multi" ? "checkbox" : "radio"}
-            name={question.kind === "multi" ? option.id : question.id}
+            name="opt"
             defaultChecked={chosen.includes(option.id)}
           />
           {option.label[locale]}
@@ -79,13 +79,13 @@ function QuestionStep({
             type="text"
             name={`note-${id}`}
             maxLength={200}
-            defaultValue={answers.interestNotes[id] ?? ""}
+            defaultValue={answers.interestNotes?.[id] ?? ""}
           />
         ))}
 
-      {step > 0 && <a href="#">{t(locale, "quiz.back")}</a>}
+      {step > 0 && <a href={backHref}>{t(locale, "quiz.back")}</a>}
 
-      <button type="button" disabled={!canContinue(question, chosen)}>
+      <button type="submit" name="go" value="next">
         {t(locale, "quiz.next")}
       </button>
     </section>
@@ -98,7 +98,7 @@ function ReviewStep({
   retry,
 }: {
   locale: "en" | "vi";
-  answers: QuizAnswers;
+  answers: Draft;
   retry: boolean;
 }) {
   return (
@@ -111,7 +111,7 @@ function ReviewStep({
             {answerFor(question, answers).map((id) => {
               const option = question.options.find((o) => o.id === id);
               const note =
-                question.id === "interests" ? answers.interestNotes[id] : undefined;
+                question.id === "interests" ? answers.interestNotes?.[id] : undefined;
               return (
                 <li key={id}>
                   {option ? option.label[locale] : ""}
