@@ -100,7 +100,8 @@ a:hover {
 }
 
 /* The landing page's call to action. */
-main > a[href="/login"] {
+main > a[href="/login"],
+main > section > a[href="/login"] {
   display: inline-block;
   margin: 8px 0 24px;
   padding: 12px 22px;
@@ -113,7 +114,9 @@ main > a[href="/login"] {
 
 /* Top-level lists read as cards: features, steps, activities, students. */
 main > ul,
-main > ol {
+main > ol,
+main > section > ul:has(> li > h3),
+main > section > ol:has(> li > h3) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
@@ -123,17 +126,21 @@ main > ol {
   counter-reset: step;
 }
 main > ul > li,
-main > ol > li {
+main > ol > li,
+main > section > ul:has(> li > h3) > li,
+main > section > ol:has(> li > h3) > li {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 18px;
   min-width: 0;
 }
-main > ol > li {
+main > ol > li,
+main > section > ol:has(> li > h3) > li {
   counter-increment: step;
 }
-main > ol > li::before {
+main > ol > li::before,
+main > section > ol:has(> li > h3) > li::before {
   content: counter(step);
   display: inline-grid;
   place-items: center;
@@ -145,10 +152,8 @@ main > ol > li::before {
   color: var(--accent);
   font-weight: 700;
 }
-main > ul > li h2,
-main > ul > li h3,
-main > ol > li h2,
-main > ol > li h3 {
+main li > h2:first-child,
+main li > h3:first-child {
   margin-top: 0;
 }
 
