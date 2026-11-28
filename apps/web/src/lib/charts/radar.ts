@@ -4,7 +4,7 @@ export type Point = { x: number; y: number };
 
 const DEGREES_TO_RADIANS = Math.PI / 180;
 
-const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
+const clamp01 = (value: number): number => (Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0);
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 

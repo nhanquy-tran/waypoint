@@ -48,7 +48,7 @@ export function RadarChart({
           key={factor}
           d={polygonPath(radarPoints(FULL_SHAPE, RADIUS * factor, CENTER))}
           fill="none"
-          style={{ stroke: "var(--radar-grid)" }}
+          style={{ stroke: "var(--radar-grid, #d5dbe3)" }}
         />
       ))}
 
@@ -59,21 +59,21 @@ export function RadarChart({
           y1={CENTER.y}
           x2={axisPoints[index].x}
           y2={axisPoints[index].y}
-          style={{ stroke: "var(--radar-axis)" }}
+          style={{ stroke: "var(--radar-axis, #9aa4b2)" }}
         />
       ))}
 
       <path
         d={polygonPath(themePoints)}
-        fill="var(--radar-themes-fill)"
-        stroke="var(--radar-themes)"
+        fill="var(--radar-themes-fill, rgba(168, 93, 0, 0.15))"
+        stroke="var(--radar-themes, #a85d00)"
         strokeDasharray="6 4"
         data-series="themes"
       />
       <path
         d={polygonPath(studentPoints)}
-        fill="var(--radar-student-fill)"
-        stroke="var(--radar-student)"
+        fill="var(--radar-student-fill, rgba(47, 91, 211, 0.25))"
+        stroke="var(--radar-student, #2f5bd3)"
         data-series="student"
       />
 
@@ -84,7 +84,7 @@ export function RadarChart({
           y={labelPoints[index].y}
           textAnchor="middle"
           dominantBaseline="middle"
-          style={{ fill: "var(--radar-text)" }}
+          style={{ fill: "var(--radar-text, #3b4454)" }}
         >
           {t(locale, AXIS_LABELS[axis])}
         </text>
