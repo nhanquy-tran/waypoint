@@ -11,15 +11,18 @@ export function LoginView({
   locale,
   error,
   next,
+  passwordAction,
 }: {
   locale: "en" | "vi";
   error?: string;
   next?: string;
+  passwordAction?: (formData: FormData) => void | Promise<void>;
 }) {
   const errorKey = error ? ERROR_KEYS[error] : undefined;
 
   return (
     <main lang={locale}>
+      <h1>{t(locale, "login.title")}</h1>
       {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
 
       <form action="/login/google" method="post">
@@ -27,7 +30,10 @@ export function LoginView({
         <button type="submit">{t(locale, "login.google")}</button>
       </form>
 
-      <form method="post">
+      <p>{t(locale, "login.or")}</p>
+
+      <form action={passwordAction}>
+        {next ? <input type="hidden" name="next" value={next} /> : null}
         <label htmlFor="email">{t(locale, "login.email")}</label>
         <input id="email" name="email" type="email" autoComplete="email" />
         <label htmlFor="password">{t(locale, "login.password")}</label>
