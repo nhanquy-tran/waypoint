@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { t } from "@waypoint/shared";
 import {
   applyChatResponse,
@@ -33,8 +33,8 @@ export function QuizChatPanel({
   });
   const [draft, setDraft] = useState("");
 
-  async function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  // Not a <form>: the panel sits inside the quiz step form, and nested forms are invalid HTML (#160 review).
+  async function send() {
     const request = buildChatRequest(state, draft);
     if (request === null) return;
     setState(request.next);
@@ -57,18 +57,24 @@ export function QuizChatPanel({
       {state.messages.map((message, index) => (
         <p key={`${index}-${message.role}-${message.text}`}>{message.text}</p>
       ))}
-      <form onSubmit={send}>
+      <div role="group">
         <input
           name="message"
           maxLength={1000}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              void send();
+            }
+          }}
           disabled={state.sending}
         />
-        <button type="submit" disabled={state.sending}>
+        <button type="button" onClick={() => void send()} disabled={state.sending}>
           {t(locale, "quiz.chat.send")}
         </button>
-      </form>
+      </div>
       {state.notice !== null && <p>{t(locale, NOTICE_KEYS[state.notice])}</p>}
       <p>{t(locale, "quiz.chatPrivacy")}</p>
     </section>
