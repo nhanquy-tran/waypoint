@@ -9,9 +9,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const currentPath = headerList.get("x-pathname") ?? "";
 
   return (
-    <div>
-      <AppNav locale={locale} role={role} name={name} currentPath={currentPath} />
-      {children}
-    </div>
+    <>
+      <header>
+        <AppNav locale={locale} role={role} name={name} currentPath={currentPath} />
+      </header>
+      <main>{children}</main>
+    </>
   );
 }

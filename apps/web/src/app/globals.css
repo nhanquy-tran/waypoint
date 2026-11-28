@@ -289,6 +289,51 @@ svg {
   max-width: 100%;
   height: auto;
 }
+main svg {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 16px auto;
+}
+
+/* Signed-in shell: a sticky top bar; views that bring their own main sit inside the layout main. */
+body > header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+body > header > nav {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10px max(20px, env(safe-area-inset-left));
+  gap: 10px;
+}
+body > header > nav > p {
+  margin: 0 8px 0 0;
+  font-weight: 700;
+}
+body > header > nav > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 auto;
+}
+body > header > nav > form {
+  margin: 0;
+}
+body > header > nav > form button {
+  padding: 6px 14px;
+  font-size: 14px;
+}
+main main {
+  padding: 0;
+  max-width: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {
