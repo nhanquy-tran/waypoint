@@ -88,11 +88,62 @@ ${requirement("Limits are stored per child")}`);
     expect(problems).toContain('Touches names "web-ui", which is not a capability in openspec/specs or this change');
   });
 
-  it("caps scenarios at 20 in light mode and 30 in full mode", () => {
+  it("caps scenarios at 12 in light mode and 30 in full mode", () => {
     put("openspec/changes/a/proposal.md", proposal("daily-limits"));
-    put("openspec/changes/a/specs/daily-limits/spec.md", `## MODIFIED Requirements\n\n${requirement("Limits are stored per child", 21)}`);
-    expect(lintChange({ root, change: "a", light: true }).problems).toContain("21 scenarios; the light-mode limit is 20 (split the issue)");
+    put("openspec/changes/a/specs/daily-limits/spec.md", `## MODIFIED Requirements\n\n${requirement("Limits are stored per child", 13)}`);
+    expect(lintChange({ root, change: "a", light: true }).problems).toContain("13 scenarios; the light-mode limit is 12 (split the issue)");
     expect(lintChange({ root, change: "a", light: false }).problems).toEqual([]);
+    put("openspec/changes/a/specs/daily-limits/spec.md", `## MODIFIED Requirements\n\n${requirement("Limits are stored per child", 12)}`);
+    expect(lintChange({ root, change: "a", light: true }).problems).toEqual([]);
+  });
+
+  it("fails a change that names more than 12 functions, actions or types, and warns above 8", () => {
+    const names = (n) => Array.from({ length: n }, (_, i) => `- \`saveAction${i}(formData)\``).join("\n");
+    put("openspec/changes/a/proposal.md", `${proposal("daily-limits")}\n## What changes\n${names(13)}\n`);
+    put("openspec/changes/a/specs/daily-limits/spec.md", `## MODIFIED Requirements\n\n${requirement("Limits are stored per child")}`);
+    expect(lintChange({ root, change: "a" }).problems).toContain("too large for one build: 13 named functions, actions or types (limit 12); split the issue");
+    put("openspec/changes/a/proposal.md", `${proposal("daily-limits")}\n## What changes\n${names(9)}\n`);
+    const r = lintChange({ root, change: "a" });
+    expect(r.problems).toEqual([]);
+    expect(r.warnings).toContain("9 named functions, actions or types; above 8 builds often need the debugger");
+  });
+
+  it("does not count data ids, error codes or field names as code to build", () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `\`strength_${i}\`, \`invalid\`, \`map_failed${i}\``).join(", ");
+    put("openspec/changes/a/proposal.md", `${proposal("daily-limits")}\n${ids}\n`);
+    put("openspec/changes/a/specs/daily-limits/spec.md", `## MODIFIED Requirements\n\n${requirement("Limits are stored per child")}`);
+    expect(lintChange({ root, change: "a" }).problems).toEqual([]);
+  });
+
+  it("fails a change with more than 2 pages", () => {
+    const pages = ["dashboard", "progress", "settings"].map((p) => `- \`apps/web/src/app/(app)/${p}/page.tsx\``).join("\n");
+    const wiring = "## Wiring\nForms: None.\nNavigation: nav items.\n";
+    put("openspec/changes/a/proposal.md", `${proposal("daily-limits")}\n${pages}\n`);
+    put("openspec/changes/a/design.md", wiring);
+    put("openspec/changes/a/specs/daily-limits/spec.md", `## MODIFIED Requirements\n\n${requirement("Limits are stored per child")}`);
+    expect(lintChange({ root, change: "a" }).problems).toEqual(["too large for one build: 3 pages (limit 2); split the issue"]);
+  });
+
+  it("requires a Wiring section with Forms and Navigation for a change with UI", () => {
+    put("openspec/changes/a/proposal.md", `${proposal("daily-limits")}\n- \`apps/web/src/components/limit-form.tsx\`\n`);
+    put("openspec/changes/a/specs/daily-limits/spec.md", `## MODIFIED Requirements\n\n${requirement("Limits are stored per child")}`);
+    expect(lintChange({ root, change: "a" }).problems).toEqual(["design.md lacks `## Wiring` (Forms: Navigation:)"]);
+    put("openspec/changes/a/design.md", "## Wiring\n- **Forms**: the limit form posts to `saveLimit`; success shows the saved value.\n\n## Other\nNavigation: not here.\n");
+    expect(lintChange({ root, change: "a" }).problems).toEqual(["design.md `## Wiring` has no `Navigation:` line"]);
+    put("openspec/changes/a/design.md", "## Wiring\nForms: None.\nNavigation: reached from the dashboard link.\n");
+    expect(lintChange({ root, change: "a" }).problems).toEqual([]);
+  });
+
+  it("requires an Access section with all five lines for a change that stores data", () => {
+    put("openspec/changes/a/proposal.md", `${proposal("daily-limits, supabase/migrations")}\n`);
+    put("openspec/changes/a/specs/daily-limits/spec.md", `## MODIFIED Requirements\n\n${requirement("Limits are stored per child")}`);
+    put("openspec/changes/a/design.md", "## Access\nRead: the owner (RLS).\nWrite: the owner.\nFilter: user_id = auth.uid().\n");
+    expect(lintChange({ root, change: "a" }).problems).toEqual([
+      "design.md `## Access` has no `Volume:` line",
+      "design.md `## Access` has no `Access columns:` line",
+    ]);
+    put("openspec/changes/a/design.md", "## Access\nRead: the owner (RLS).\nWrite: the owner.\nFilter: user_id = auth.uid().\nVolume: at most 50 rows.\nAccess columns: None.\n");
+    expect(lintChange({ root, change: "a" }).problems).toEqual([]);
   });
 
   it("warns when another open change modifies the same requirement", () => {
