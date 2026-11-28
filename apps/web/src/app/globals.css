@@ -908,6 +908,9 @@ td {
   border: 1px solid #e6b3b3;
   border-radius: var(--radius);
 }
+.danger > h2 {
+  margin-top: 0;
+}
 .danger button {
   background: #c62828;
   color: #fff;
