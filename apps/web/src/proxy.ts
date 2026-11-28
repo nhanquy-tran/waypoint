@@ -16,7 +16,6 @@ function isUserRole(value: unknown): value is UserRole {
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const path = request.nextUrl.pathname;
   request.headers.set("x-pathname", path);
-  request.headers.set("x-saved", request.nextUrl.searchParams.get("ok") === "1" ? "1" : "");
 
   let response = NextResponse.next({ request });
   let user: GuardUser | null = null;

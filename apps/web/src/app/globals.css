@@ -314,20 +314,33 @@ body > header > nav {
 body > header > nav > p {
   margin: 0 8px 0 0;
   font-weight: 700;
+  white-space: nowrap;
 }
 body > header > nav > ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
   list-style: none;
   margin: 0;
   padding: 0;
-  flex: 0 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
+}
+body > header > nav a {
+  white-space: nowrap;
+  padding: 6px 10px;
+  font-size: 15px;
 }
 body > header > nav > a[href^="?lang="] {
-  margin-left: auto;
+  flex: none;
   color: var(--muted);
   font-size: 14px;
+}
+body > header > nav > form {
+  flex: none;
+}
+body > header > nav > form button {
+  white-space: nowrap;
 }
 @media (max-width: 900px) {
   body > header > nav {
@@ -350,24 +363,24 @@ main main {
 main svg:has(.skills-map-centre) {
   max-width: 620px;
   overflow: visible;
-  padding: 0 60px;
+  padding: 0 28px;
 }
 .skills-map-link {
   stroke: var(--line);
   stroke-width: 1;
 }
 svg:has(.skills-map-centre) text {
-  font-size: 9px;
+  font-size: 11px;
   fill: var(--muted);
   text-anchor: middle;
 }
 .skills-map-centre {
-  font-size: 13px !important;
+  font-size: 16px !important;
   font-weight: 800;
   fill: var(--fg) !important;
 }
 .skills-map-theme {
-  font-size: 11px !important;
+  font-size: 13px !important;
   font-weight: 700;
   fill: var(--accent) !important;
 }
@@ -384,6 +397,9 @@ svg:has(.skills-map-centre) text {
 form:has(> [data-feelings]) {
   display: block;
   max-width: none;
+}
+form:has(> [data-feelings]) > button[name="check"] {
+  margin: 20px 0 24px;
 }
 form:has(> [data-feelings]) > section {
   display: grid;
@@ -862,6 +878,9 @@ main nav a[aria-current="page"] {
 .theme-lists ul {
   margin: 0;
   padding-left: 18px;
+}
+section > table {
+  max-width: 620px;
 }
 th[scope="row"] {
   font-weight: 600;

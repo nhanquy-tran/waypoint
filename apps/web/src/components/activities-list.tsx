@@ -70,7 +70,7 @@ export function ActivitiesList({
         <input type="hidden" name="tab" value={tab} />
         <input
           type="search"
-          name="q"
+          name="query"
           defaultValue={query}
           aria-label={t(locale, "activities.search")}
           placeholder={t(locale, "activities.search")}
@@ -80,7 +80,7 @@ export function ActivitiesList({
       <nav className="tabs">
         {TABS.map((tabKey) => {
           const params = new URLSearchParams({ tab: tabKey });
-          if (query) params.set("q", query);
+          if (query) params.set("query", query);
           return (
             <a
               key={tabKey}

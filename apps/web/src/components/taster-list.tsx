@@ -13,7 +13,8 @@ export function TasterList({ locale }: TasterListProps) {
         {TASTERS.map((taster) => (
           <li key={taster.id}>
             <a href={`/try/${taster.id}`}>
-              <strong>{taster.title[locale]}</strong> — {t(locale, "try.minutes")}
+              <strong>{taster.title[locale]}</strong>
+              {t(locale, "try.minutes")}
             </a>
           </li>
         ))}

@@ -89,9 +89,9 @@ describe("ActivitiesList", () => {
     const html = renderToStaticMarkup(
       <ActivitiesList locale="en" activities={activities} saved={saved} tab="saved" query="club" />,
     );
-    expect(html).toContain('href="/activities?tab=in_progress&amp;q=club"');
-    expect(html).toMatch(/<a[^>]*href="\/activities\?tab=saved&amp;q=club"[^>]*aria-current="page"/);
-    expect(html).toContain('name="q"');
+    expect(html).toContain('href="/activities?tab=in_progress&amp;query=club"');
+    expect(html).toMatch(/<a[^>]*href="\/activities\?tab=saved&amp;query=club"[^>]*aria-current="page"/);
+    expect(html).toContain('name="query"');
     expect(html).toContain('value="club"');
   });
 });
