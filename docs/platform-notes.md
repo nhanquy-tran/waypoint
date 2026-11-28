@@ -7,6 +7,7 @@ Facts about the platforms we build on that caused real defects in Family Guardia
 - **PostgREST returns at most 1000 rows per request** by default. Never read a growing table and aggregate in TypeScript; aggregate in SQL (functions with `security invoker` so RLS applies). (FG #12)
 - **Migrations must be newer than the last applied one**; name new files with the current UTC time (`date -u +%Y%m%d%H%M%S`), later than every existing file. Never edit an applied migration. (FG #13)
 - **Read `supabase/migrations/` on main before designing schema changes**: never create a column, function, trigger or grant that already exists; reference it. (FG #13, #14)
+- **supabase-js upserts update the conflict key too** (`ON CONFLICT ... DO UPDATE SET <every payload column>`), so the key column needs `grant update`. Database tests for upserts must use that exact SQL, not a hand-written upsert that skips the key. (Waypoint: quiz save failed live)
 - `security definer` functions: `set search_path = ''` and `revoke execute ... from public, anon, authenticated`. (FG #7, #10)
 - `pg_cron` / `pg_net` / Vault are not available in the PGlite test harness: guard their use in migrations.
 
