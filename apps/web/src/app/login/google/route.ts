@@ -15,7 +15,7 @@ export async function POST(request: Request): Promise<Response> {
   );
 
   if (result.ok) {
-    return NextResponse.redirect(result.url);
+    return NextResponse.redirect(result.url, 303);
   }
-  return NextResponse.redirect(new URL("/login?error=oauth_failed", request.url));
+  return NextResponse.redirect(new URL("/login?error=oauth_failed", request.url), 303);
 }

@@ -19,6 +19,10 @@ Facts about the platforms we build on that caused real defects in Family Guardia
 - Limits and uniqueness are enforced in the database, not by count-then-insert in code; concurrent inserts must not exceed them. (FC #3)
 - RLS that compares a row to the caller's own column (campus, family) is only as strong as who can edit that column: guard it. (Waypoint #36)
 
+## Next.js
+
+- A route handler that answers a form POST must redirect with status 303 (`NextResponse.redirect(url, 303)`). The default 307 makes the browser repeat the POST at the target, and Supabase's OAuth authorize URL answers 405, so sign-in silently fails. (Waypoint, Google sign-in)
+
 ## GitHub
 
 - Pushes and PRs made with `GITHUB_TOKEN` do not trigger other workflows; the build dispatches CI and the review itself.
