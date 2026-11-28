@@ -81,11 +81,13 @@ function SuggestionList({
   peers,
   kind,
   introAction,
+  profileEmpty,
 }: {
   locale: "en" | "vi";
   me: LinkupMe;
   peers: Peer[];
   kind: "similar" | "complementary";
+  profileEmpty: boolean;
   introAction?: (formData: FormData) => void | Promise<void>;
 }) {
   const ranked = rankSuggestions(me, peers, kind);
@@ -94,9 +96,11 @@ function SuggestionList({
     return (
       <div className="empty">
         <p>{t(locale, "linkup.noMatches")}</p>
-        <p>
-          <a href="/linkup?tab=profile">{t(locale, "linkup.emptyHint")}</a>
-        </p>
+        {profileEmpty && (
+          <p>
+            <a href="/linkup?tab=profile">{t(locale, "linkup.emptyHint")}</a>
+          </p>
+        )}
       </div>
     );
   }
@@ -240,7 +244,16 @@ export function LinkUpView({
       {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
 
       {(tab === "similar" || tab === "complementary") && (
-        <SuggestionList locale={locale} me={me} peers={peers} kind={tab} introAction={introAction} />
+        <SuggestionList
+          locale={locale}
+          me={me}
+          peers={peers}
+          kind={tab}
+          introAction={introAction}
+          profileEmpty={
+            profile.lookingFor === "" && profile.project === "" && profile.interests.length === 0
+          }
+        />
       )}
 
       {(tab === "received" || tab === "sent") && (

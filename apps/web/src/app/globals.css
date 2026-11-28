@@ -889,6 +889,19 @@ td {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Progress ---------- */
+.progress-page .card li > span:first-child {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.progress-page .card > ul:not(.stats):not(.chips) {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
 /* ---------- Settings ---------- */
 .danger {
   padding: 18px 20px;

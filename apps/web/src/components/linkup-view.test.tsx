@@ -209,4 +209,15 @@ describe("LinkUpView", () => {
     expect(noRequests.length).toBeGreaterThan(0);
     expect(sentHtml).toContain(escapeHtml(noRequests));
   });
+
+  it("no matches: the profile hint shows only while the profile is empty", () => {
+    const hint = escapeHtml(text("en", "linkup.emptyHint"));
+    const empty: LinkupProfile = { lookingFor: "", project: "", interests: [], strengths: [], visible: true };
+    const render = (p: LinkupProfile) =>
+      renderToStaticMarkup(
+        <LinkUpView locale="en" tab="similar" me={me} peers={[]} requests={[]} profile={p} />,
+      );
+    expect(render(empty)).toContain(hint);
+    expect(render(profile)).not.toContain(hint);
+  });
 });
