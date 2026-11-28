@@ -89,6 +89,8 @@ const en = {
     "A radar chart comparing the shape of your quiz answers with the shape of your career themes on six axes.",
   "careerMap.rulesNotice":
     "This map was made without AI, so it is a starting point. Come back later for a fuller map.",
+  "careerMap.regenerate": "Regenerate my map",
+  "careerMap.regenerateLimit": "You can make up to three maps a day.",
   "careerMap.subjects": "Subjects to study",
   "careerMap.technicalSkills": "Technical skills to practise",
   "careerMap.softSkills": "Soft skills to practise",
@@ -424,6 +426,8 @@ const vi: Record<MessageKey, string> = {
     "Biểu đồ radar so sánh hình dạng câu trả lời của bạn với hình dạng các hướng nghề nghiệp trên sáu trục.",
   "careerMap.rulesNotice":
     "Bản đồ này được tạo không dùng AI nên chỉ là điểm khởi đầu. Hãy quay lại sau để có bản đồ đầy đủ hơn.",
+  "careerMap.regenerate": "Tạo lại bản đồ",
+  "careerMap.regenerateLimit": "Bạn có thể tạo tối đa ba bản đồ mỗi ngày.",
   "careerMap.subjects": "Môn học nên học",
   "careerMap.technicalSkills": "Kỹ năng kỹ thuật nên rèn",
   "careerMap.softSkills": "Kỹ năng mềm nên rèn",
