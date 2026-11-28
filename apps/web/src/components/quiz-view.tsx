@@ -5,12 +5,14 @@ import {
   type Question,
 } from "@waypoint/shared";
 import { encodeDraft, type Draft } from "../lib/quiz/draft";
+import { type ChatMessage } from "../lib/quiz-chat/client";
+import { QuizChatPanel } from "./quiz-chat-panel";
 
 export type QuizViewProps = {
   locale: "en" | "vi";
   step: number | "review";
   answers: Draft;
-  chat: { messages: { role: string; text: string }[] };
+  chat: { messages: ChatMessage[] };
   error?: string | null;
 };
 
@@ -153,11 +155,20 @@ export function QuizView({ locale, step, answers, chat, error }: QuizViewProps) 
     <div>
       {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
       {typeof step === "number" ? (
-        <QuestionStep locale={locale} step={step} answers={answers} />
+        <>
+          <QuestionStep locale={locale} step={step} answers={answers} />
+          <QuizChatPanel
+            locale={locale}
+            questionId={QUESTIONS[step].id}
+            initialMessages={chat.messages}
+          />
+        </>
       ) : (
-        <ReviewStep locale={locale} answers={answers} retry={error === "map_failed"} />
+        <>
+          <ReviewStep locale={locale} answers={answers} retry={error === "map_failed"} />
+          <ChatPanel locale={locale} chat={chat} />
+        </>
       )}
-      <ChatPanel locale={locale} chat={chat} />
     </div>
   );
 }

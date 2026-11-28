@@ -9,7 +9,7 @@ describe("quiz chat client", () => {
   it("building requests", () => {
     // 12 earlier messages; the last 10 are earlier[2]..earlier[11].
     const earlier = Array.from({ length: 12 }, (_, i) => ({
-      role: (i % 2 === 0 ? "user" : "assistant") as const,
+      role: (i % 2 === 0 ? "user" : "assistant") as "user" | "assistant",
       text: `msg ${i}`,
     }));
     const state: ChatState = {
