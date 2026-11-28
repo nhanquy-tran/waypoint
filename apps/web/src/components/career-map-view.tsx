@@ -6,6 +6,7 @@ import {
   type CareerMap,
   type MessageKey,
 } from "@waypoint/shared";
+import { RadarChart } from "./radar-chart";
 
 const AXIS_LABELS: Record<Axis, MessageKey> = {
   Analytical: "careerMap.axis.Analytical",
@@ -37,6 +38,8 @@ export function CareerMapView({
       <h1>{t(locale, "careerMap.title")}</h1>
       <p>{map.summary}</p>
       {source === "rules" && <p>{t(locale, "careerMap.rulesNotice")}</p>}
+
+      <RadarChart locale={locale} studentShape={studentShape} themeShape={themeShape} />
 
       {themes.map((theme) => (
         <section key={theme.id}>
