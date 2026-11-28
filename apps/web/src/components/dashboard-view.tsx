@@ -56,7 +56,7 @@ export function DashboardView({
   const nextHref = progress.next ? NEXT_HREF[progress.next] : undefined;
 
   return (
-    <div>
+    <div className="dashboard">
       <h1>
         {firstName
           ? `${t(locale, "dashboard.greeting")} ${firstName}`
@@ -69,11 +69,12 @@ export function DashboardView({
         </p>
       )}
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "dashboard.gettingStarted")}</h2>
         <p>
           {progress.doneCount}/{progress.total}
         </p>
+        <progress value={progress.doneCount} max={progress.total} aria-hidden="true" />
         {nextStep &&
           (nextHref ? (
             <a href={nextHref}>{nextStep.label[locale]}</a>
@@ -82,9 +83,9 @@ export function DashboardView({
           ))}
       </section>
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "dashboard.quickActions")}</h2>
-        <ul>
+        <ul className="pill-links">
           {QUICK_ACTIONS.map((action) => (
             <li key={action.href}>
               <a href={action.href}>{t(locale, action.key)}</a>
@@ -93,9 +94,9 @@ export function DashboardView({
         </ul>
       </section>
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "dashboard.stats")}</h2>
-        <ul>
+        <ul className="stats">
           <li>
             {t(locale, "dashboard.stat.quizzes")}: {counts.quizzes}
           </li>
@@ -111,12 +112,12 @@ export function DashboardView({
         </ul>
       </section>
 
-      <section>
+      <section className="card">
         <h2>{t(locale, "dashboard.recentAchievements")}</h2>
         {recent.length === 0 ? (
           <p>{t(locale, "dashboard.noAchievements")}</p>
         ) : (
-          <ul>
+          <ul className="chips">
             {recent.map((id) => (
               <li key={id}>{achievementName(id, locale)}</li>
             ))}

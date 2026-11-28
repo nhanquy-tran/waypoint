@@ -6,7 +6,12 @@ import {
   type SavedStatus,
 } from "../lib/activities/view";
 
-const TABS: readonly ActivityTab[] = ["all", "saved", "in_progress", "completed"];
+const TABS: readonly ActivityTab[] = [
+  "all",
+  "saved",
+  "in_progress",
+  "completed",
+];
 
 const TAB_LABELS: Record<ActivityTab, MessageKey> = {
   all: "activities.tab.all",
@@ -46,9 +51,14 @@ export function ActivitiesList({
 }) {
   const counts: Record<ActivityTab, number> = {
     all: activities.length,
-    saved: activities.filter((activity) => saved[activity.id] === "saved").length,
-    in_progress: activities.filter((activity) => saved[activity.id] === "in_progress").length,
-    completed: activities.filter((activity) => saved[activity.id] === "completed").length,
+    saved: activities.filter((activity) => saved[activity.id] === "saved")
+      .length,
+    in_progress: activities.filter(
+      (activity) => saved[activity.id] === "in_progress",
+    ).length,
+    completed: activities.filter(
+      (activity) => saved[activity.id] === "completed",
+    ).length,
   };
 
   const visible = filterActivities(activities, saved, tab, query);
@@ -56,12 +66,31 @@ export function ActivitiesList({
 
   return (
     <div>
-      <nav>
-        {TABS.map((tabKey) => (
-          <span key={tabKey}>
-            {t(locale, TAB_LABELS[tabKey])} ({counts[tabKey]})
-          </span>
-        ))}
+      <form method="get" action="/activities" className="search">
+        <input type="hidden" name="tab" value={tab} />
+        <input
+          type="search"
+          name="q"
+          defaultValue={query}
+          aria-label={t(locale, "activities.search")}
+          placeholder={t(locale, "activities.search")}
+        />
+        <button type="submit">{t(locale, "activities.searchButton")}</button>
+      </form>
+      <nav className="tabs">
+        {TABS.map((tabKey) => {
+          const params = new URLSearchParams({ tab: tabKey });
+          if (query) params.set("q", query);
+          return (
+            <a
+              key={tabKey}
+              href={`/activities?${params.toString()}`}
+              aria-current={tabKey === tab ? "page" : undefined}
+            >
+              {t(locale, TAB_LABELS[tabKey])} ({counts[tabKey]})
+            </a>
+          );
+        })}
       </nav>
 
       {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
@@ -69,44 +98,62 @@ export function ActivitiesList({
       {visible.length === 0 ? (
         <p>{t(locale, "activities.empty")}</p>
       ) : (
-        <ul>
+        <ul className="cards">
           {visible.map((activity) => {
             const status = saved[activity.id];
             return (
               <li key={activity.id}>
-                <p>{activity.title}</p>
-                {activity.isExample && <span>{t(locale, "activities.example")}</span>}
+                <p className="title">{activity.title}</p>
+                <p className="meta">
+                  {activity.isExample && (
+                    <span>{t(locale, "activities.example")}</span>
+                  )}
+                  <span>{activity.category}</span>
+                  <span>{activity.commitment}</span>
+                </p>
                 <p>{activity.summary}</p>
-                <p>{activity.category}</p>
-                <p>{activity.commitment}</p>
-                <ul>
+                <ul className="chips">
                   {activity.skills.map((skill) => (
                     <li key={skill}>{skill}</li>
                   ))}
                 </ul>
                 {status ? (
                   <>
-                    <span>{t(locale, STATUS_LABELS[status])}</span>
+                    <p className="status">{t(locale, STATUS_LABELS[status])}</p>
                     <form action={action?.bind(null, activity.id)}>
                       <input type="hidden" name="kind" value="status" />
-                      <select name="status" defaultValue={status} aria-label={t(locale, "activities.changeStatus")}>
-                        {(Object.keys(STATUS_LABELS) as (keyof typeof STATUS_LABELS)[]).map((value) => (
+                      <select
+                        name="status"
+                        defaultValue={status}
+                        aria-label={t(locale, "activities.changeStatus")}
+                      >
+                        {(
+                          Object.keys(
+                            STATUS_LABELS,
+                          ) as (keyof typeof STATUS_LABELS)[]
+                        ).map((value) => (
                           <option key={value} value={value}>
                             {t(locale, STATUS_LABELS[value])}
                           </option>
                         ))}
                       </select>
-                      <button type="submit">{t(locale, "activities.changeStatus")}</button>
+                      <button type="submit">
+                        {t(locale, "activities.changeStatus")}
+                      </button>
                     </form>
                     <form action={action?.bind(null, activity.id)}>
                       <input type="hidden" name="kind" value="remove" />
-                      <button type="submit">{t(locale, "activities.remove")}</button>
+                      <button type="submit">
+                        {t(locale, "activities.remove")}
+                      </button>
                     </form>
                   </>
                 ) : (
                   <form action={action?.bind(null, activity.id)}>
                     <input type="hidden" name="kind" value="save" />
-                    <button type="submit">{t(locale, "activities.save")}</button>
+                    <button type="submit">
+                      {t(locale, "activities.save")}
+                    </button>
                   </form>
                 )}
               </li>

@@ -135,4 +135,14 @@ describe("QuizView", () => {
     });
     expect(html).not.toContain('href="#"');
   });
+
+  it("interest notes are labelled with the interest they belong to", () => {
+    const html = renderToStaticMarkup(
+      <QuizView locale="en" step={0} answers={{ interests: ["coding"] }} chat={{ messages: [] }} />,
+    );
+    const coding = QUESTIONS[0].options.find((o) => o.id === "coding")!;
+    const placeholder = text("en", "quiz.notePlaceholder").replace("{interest}", coding.label.en);
+    expect(placeholder.length).toBeGreaterThan(10);
+    expect(html).toContain(`placeholder="${escapeHtml(placeholder)}"`);
+  });
 });

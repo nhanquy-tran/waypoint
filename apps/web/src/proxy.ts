@@ -1,6 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { guardDecision, isStaffPath, type GuardUser, type UserRole } from "@/lib/auth/guard";
+import {
+  guardDecision,
+  isStaffPath,
+  languageSwitch,
+  type GuardUser,
+  type UserRole,
+} from "@/lib/auth/guard";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 function isUserRole(value: unknown): value is UserRole {
@@ -10,6 +16,7 @@ function isUserRole(value: unknown): value is UserRole {
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const path = request.nextUrl.pathname;
   request.headers.set("x-pathname", path);
+  request.headers.set("x-saved", request.nextUrl.searchParams.get("ok") === "1" ? "1" : "");
 
   let response = NextResponse.next({ request });
   let user: GuardUser | null = null;
@@ -39,6 +46,14 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     } = await supabase.auth.getUser();
 
     if (authUser !== null) {
+      const switchTo = languageSwitch(path, request.nextUrl.search);
+      if (switchTo !== null) {
+        await supabase.from("profiles").update({ language: switchTo.lang }).eq("id", authUser.id);
+        const target = new URL(`${path}${switchTo.search}`, request.url);
+        const redirect = NextResponse.redirect(target, 303);
+        for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+        return redirect;
+      }
       if (isStaffPath(path)) {
         const { data: profile } = await supabase
           .from("profiles")

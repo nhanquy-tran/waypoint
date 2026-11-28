@@ -91,7 +91,14 @@ function SuggestionList({
   const ranked = rankSuggestions(me, peers, kind);
 
   if (ranked.length === 0) {
-    return <p>{t(locale, "linkup.noMatches")}</p>;
+    return (
+      <div className="empty">
+        <p>{t(locale, "linkup.noMatches")}</p>
+        <p>
+          <a href="/linkup?tab=profile">{t(locale, "linkup.emptyHint")}</a>
+        </p>
+      </div>
+    );
   }
 
   return (

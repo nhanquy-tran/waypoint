@@ -99,7 +99,7 @@ export function SettingsForm({
       </form>
 
       <form action={deleteAction}>
-        <section>
+        <section className="danger">
           <h2>{t(locale, "settings.deleteAccount")}</h2>
           <p>{t(locale, "settings.deleteWarning")}</p>
           <label htmlFor="deleteConfirmation">{t(locale, "settings.deleteConfirm")}</label>

@@ -10,7 +10,10 @@ import {
   type ChatState,
 } from "../lib/quiz-chat/client";
 
-const NOTICE_KEYS: Record<Exclude<ChatNotice, null>, "quiz.chat.quota" | "quiz.chat.error" | "quiz.chat.fallback"> = {
+const NOTICE_KEYS: Record<
+  Exclude<ChatNotice, null>,
+  "quiz.chat.quota" | "quiz.chat.error" | "quiz.chat.fallback"
+> = {
   quota: "quiz.chat.quota",
   error: "quiz.chat.error",
   fallback: "quiz.chat.fallback",
@@ -53,13 +56,23 @@ export function QuizChatPanel({
   }
 
   return (
-    <section>
+    <section className="quiz-chat">
+      <h2>{t(locale, "quiz.chat.title")}</h2>
       {state.messages.map((message, index) => (
-        <p key={`${index}-${message.role}-${message.text}`}>{message.text}</p>
+        <p
+          key={`${index}-${message.role}-${message.text}`}
+          data-role={message.role}
+        >
+          {message.text}
+        </p>
       ))}
       <div role="group">
+        {/* form points at no element, so the text is never sent with the quiz form or put in its URL. */}
         <input
           name="message"
+          form="quiz-chat"
+          aria-label={t(locale, "quiz.chat.label")}
+          placeholder={t(locale, "quiz.chat.placeholder")}
           maxLength={1000}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -71,7 +84,11 @@ export function QuizChatPanel({
           }}
           disabled={state.sending}
         />
-        <button type="button" onClick={() => void send()} disabled={state.sending}>
+        <button
+          type="button"
+          onClick={() => void send()}
+          disabled={state.sending}
+        >
           {t(locale, "quiz.chat.send")}
         </button>
       </div>

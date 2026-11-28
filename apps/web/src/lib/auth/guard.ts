@@ -82,3 +82,17 @@ export function guardDecision(path: string, user: GuardUser | null): GuardDecisi
 
   return { action: "allow" };
 }
+
+// The header's language link adds ?lang=; on signed-in pages the choice is saved to the profile.
+export function languageSwitch(
+  path: string,
+  search: string,
+): { lang: "en" | "vi"; search: string } | null {
+  if (isPublicPath(path)) return null;
+  const params = new URLSearchParams(search);
+  const lang = params.get("lang");
+  if (lang !== "en" && lang !== "vi") return null;
+  params.delete("lang");
+  const rest = params.toString();
+  return { lang, search: rest ? `?${rest}` : "" };
+}

@@ -8,6 +8,16 @@ export type TasterViewProps = {
   checked?: boolean;
 };
 
+// A fixed shuffle that never shows the answer order, so the page renders the same on every load.
+function displayOrder<T extends { id: string }>(
+  items: T[],
+  answer: string[],
+): T[] {
+  const sorted = [...items].sort((a, b) => a.id.localeCompare(b.id));
+  const sameAsAnswer = sorted.every((item, index) => item.id === answer[index]);
+  return sameAsAnswer ? sorted.reverse() : sorted;
+}
+
 export function TasterView({
   locale,
   id,
@@ -50,40 +60,43 @@ export function TasterView({
               ))
             : [
                 <p key="hint">{t(locale, "try.orderHint")}</p>,
-                ...[...question.items]
-                  .sort((a, b) => a.id.localeCompare(b.id))
-                  .map((item) => {
-                    const given = answers[question.id];
-                    const position = Array.isArray(given) ? given.indexOf(item.id) + 1 : 0;
-                    return (
-                      <label key={item.id} data-order-item="">
-                        {item.label[locale]}
-                        <input
-                          type="number"
-                          min={1}
-                          max={question.items.length}
-                          name={`${question.id}-${item.id}`}
-                          defaultValue={position > 0 ? position : undefined}
-                        />
-                      </label>
-                    );
-                  }),
+                ...displayOrder(question.items, question.answer).map((item) => {
+                  const given = answers[question.id];
+                  const position = Array.isArray(given)
+                    ? given.indexOf(item.id) + 1
+                    : 0;
+                  return (
+                    <label key={item.id} data-order-item="">
+                      {item.label[locale]}
+                      <input
+                        type="number"
+                        min={1}
+                        max={question.items.length}
+                        name={`${question.id}-${item.id}`}
+                        defaultValue={position > 0 ? position : undefined}
+                      />
+                    </label>
+                  );
+                }),
               ]}
         </section>
       ))}
 
       {result && (
-        <section>
+        <section className="taster-result" role="status">
           <p>
             {t(locale, "try.score")}: {result.score}/{result.total}
           </p>
-          {result.results.map((item) => (
-            <p key={item.id}>
-              {item.correct
-                ? t(locale, "try.correct")
-                : t(locale, "try.incorrect")}
-            </p>
-          ))}
+          <ul>
+            {result.results.map((item, index) => (
+              <li key={item.id} data-correct={item.correct ? "yes" : "no"}>
+                {t(locale, "try.question")} {index + 1}:{" "}
+                {item.correct
+                  ? t(locale, "try.correct")
+                  : t(locale, "try.incorrect")}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

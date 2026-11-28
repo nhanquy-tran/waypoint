@@ -9,4 +9,12 @@ describe("QuizChatPanel", () => {
     expect(html).not.toContain("<form");
     expect(html).toMatch(/<button[^>]*type="button"/);
   });
+
+  it("keeps the chat text out of the quiz form so it never lands in the URL", () => {
+    const html = renderToStaticMarkup(<QuizChatPanel locale="en" questionId="team" />);
+    const input = html.match(/<input[^>]*name="message"[^>]*>/)?.[0] ?? "";
+    expect(input).toMatch(/form="quiz-chat"/);
+    expect(html).not.toContain('id="quiz-chat"');
+    expect(input).toMatch(/aria-label="/);
+  });
 });

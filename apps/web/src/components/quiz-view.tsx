@@ -1,9 +1,4 @@
-import {
-  QUESTIONS,
-  t,
-  type MessageKey,
-  type Question,
-} from "@waypoint/shared";
+import { QUESTIONS, t, type MessageKey, type Question } from "@waypoint/shared";
 import { encodeDraft, type Draft } from "../lib/quiz/draft";
 import { type ChatMessage } from "../lib/quiz-chat/client";
 import { QuizChatPanel } from "./quiz-chat-panel";
@@ -53,14 +48,17 @@ function QuestionStep({
   const backHref = `?step=${step - 1}&draft=${encodeDraft(answers)}`;
 
   return (
-    <section>
+    <section className="quiz-step">
       <p>
         {t(locale, "quiz.progress")} {step + 1}/6
       </p>
+      <progress value={step + 1} max={6} aria-hidden="true" />
       <h1>{question.label[locale]}</h1>
 
       {question.kind === "multi" && (
-        <p>{t(locale, "quiz.multiHint").replace("{max}", String(question.max))}</p>
+        <p>
+          {t(locale, "quiz.multiHint").replace("{max}", String(question.max))}
+        </p>
       )}
 
       {question.options.map((option) => (
@@ -76,21 +74,34 @@ function QuestionStep({
       ))}
 
       {question.id === "interests" &&
-        chosen.map((id) => (
-          <input
-            key={id}
-            type="text"
-            name={`note-${id}`}
-            maxLength={200}
-            defaultValue={answers.interestNotes?.[id] ?? ""}
-          />
-        ))}
+        chosen.map((id) => {
+          const label =
+            question.options.find((option) => option.id === id)?.label[
+              locale
+            ] ?? id;
+          const placeholder = t(locale, "quiz.notePlaceholder").replace(
+            "{interest}",
+            label,
+          );
+          return (
+            <input
+              key={id}
+              type="text"
+              name={`note-${id}`}
+              maxLength={200}
+              aria-label={placeholder}
+              placeholder={placeholder}
+              defaultValue={answers.interestNotes?.[id] ?? ""}
+            />
+          );
+        })}
 
-      {step > 0 && <a href={backHref}>{t(locale, "quiz.back")}</a>}
-
-      <button type="submit" name="go" value="next">
-        {t(locale, "quiz.next")}
-      </button>
+      <p className="actions">
+        {step > 0 && <a href={backHref}>{t(locale, "quiz.back")}</a>}
+        <button type="submit" name="go" value="next">
+          {t(locale, "quiz.next")}
+        </button>
+      </p>
     </section>
   );
 }
@@ -105,7 +116,8 @@ function ReviewStep({
   retry: boolean;
 }) {
   return (
-    <section>
+    <section className="quiz-review">
+      <h1>{t(locale, "quiz.reviewTitle")}</h1>
       {QUESTIONS.map((question, index) => (
         <section key={question.id}>
           <h2>{question.label[locale]}</h2>
@@ -116,7 +128,9 @@ function ReviewStep({
             {answerFor(question, answers).map((id) => {
               const option = question.options.find((o) => o.id === id);
               const note =
-                question.id === "interests" ? answers.interestNotes?.[id] : undefined;
+                question.id === "interests"
+                  ? answers.interestNotes?.[id]
+                  : undefined;
               return (
                 <li key={id}>
                   {option ? option.label[locale] : ""}
@@ -127,30 +141,20 @@ function ReviewStep({
           </ul>
         </section>
       ))}
-      <button type="submit">{t(locale, retry ? "quiz.retry" : "quiz.submit")}</button>
+      <button type="submit">
+        {t(locale, retry ? "quiz.retry" : "quiz.submit")}
+      </button>
     </section>
   );
 }
 
-function ChatPanel({
+export function QuizView({
   locale,
+  step,
+  answers,
   chat,
-}: {
-  locale: "en" | "vi";
-  chat: { messages: { role: string; text: string }[] };
-}) {
-  return (
-    <section>
-      {chat.messages.map((message) => (
-        <p key={message.text}>{message.text}</p>
-      ))}
-      <input name="message" maxLength={1000} />
-      <p>{t(locale, "quiz.chatPrivacy")}</p>
-    </section>
-  );
-}
-
-export function QuizView({ locale, step, answers, chat, error }: QuizViewProps) {
+  error,
+}: QuizViewProps) {
   const errorKey = error ? ERROR_KEYS[error] : undefined;
 
   return (
@@ -167,8 +171,16 @@ export function QuizView({ locale, step, answers, chat, error }: QuizViewProps) 
         </>
       ) : (
         <>
-          <ReviewStep locale={locale} answers={answers} retry={error === "map_failed"} />
-          <ChatPanel locale={locale} chat={chat} />
+          <ReviewStep
+            locale={locale}
+            answers={answers}
+            retry={error === "map_failed"}
+          />
+          <QuizChatPanel
+            locale={locale}
+            questionId={QUESTIONS[QUESTIONS.length - 1].id}
+            initialMessages={chat.messages}
+          />
         </>
       )}
     </div>

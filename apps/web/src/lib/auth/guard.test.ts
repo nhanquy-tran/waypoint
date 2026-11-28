@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guardDecision } from "./guard";
+import { guardDecision, languageSwitch } from "./guard";
 
 describe("guardDecision", () => {
   it("signed out", () => {
@@ -62,5 +62,18 @@ describe("guardDecision", () => {
     expect(guardDecision("/login", student)).toEqual({ action: "redirect", to: "/dashboard" });
     // ...and is allowed on app pages.
     expect(guardDecision("/progress", student)).toEqual({ action: "allow" });
+  });
+});
+
+describe("languageSwitch", () => {
+  it("switches a signed-in app page and drops the lang parameter", () => {
+    expect(languageSwitch("/dashboard", "?lang=vi")).toEqual({ lang: "vi", search: "" });
+    expect(languageSwitch("/activities", "?tab=saved&lang=en")).toEqual({ lang: "en", search: "?tab=saved" });
+  });
+
+  it("leaves public pages, unknown languages and other queries alone", () => {
+    expect(languageSwitch("/about", "?lang=vi")).toBeNull();
+    expect(languageSwitch("/dashboard", "?lang=fr")).toBeNull();
+    expect(languageSwitch("/dashboard", "?tab=x")).toBeNull();
   });
 });

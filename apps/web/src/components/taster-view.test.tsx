@@ -93,4 +93,24 @@ describe("TasterView", () => {
     expect(label).toBeGreaterThan(-1);
     expect(input).toBeGreaterThan(label);
   });
+
+  it("never lists order items in the answer order", () => {
+    for (const taster of TASTERS) {
+      const html = renderToStaticMarkup(<TasterView locale="en" id={taster.id} />);
+      for (const question of taster.questions) {
+        if (question.kind !== "order") continue;
+        const shown = [...question.items]
+          .map((item) => ({ id: item.id, at: html.indexOf(`name="${question.id}-${item.id}"`) }))
+          .sort((a, b) => a.at - b.at)
+          .map((item) => item.id);
+        expect(shown).not.toEqual(question.answer);
+      }
+    }
+  });
+
+  it("names the question each result belongs to", () => {
+    const html = renderToStaticMarkup(<TasterView locale="en" id="coding" answers={{}} checked />);
+    expect(html).toContain(`${escapeHtml(text("en", "try.question"))} 1: ${escapeHtml(text("en", "try.incorrect"))}`);
+    expect(html).toContain(`${escapeHtml(text("en", "try.question"))} 3: ${escapeHtml(text("en", "try.incorrect"))}`);
+  });
 });

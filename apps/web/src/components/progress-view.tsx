@@ -50,16 +50,17 @@ export function ProgressView({
   const errorKey = error ? (ERROR_KEYS[error] ?? "progress.error.failed") : undefined;
 
   return (
-    <div>
+    <div className="progress-page">
       <h1>{t(locale, "progress.title")}</h1>
 
       {errorKey ? <p role="alert">{t(locale, errorKey)}</p> : null}
 
-      <section>
+      <section className="card">
         <p>
           {t(locale, "progress.completion")}: {completion}%
         </p>
-        <ul>
+        <progress value={completion} max={100} aria-hidden="true" />
+        <ul className="stats">
           <li>
             {t(locale, "progress.counts.reflections")}: {counts.reflections}
           </li>
@@ -72,7 +73,8 @@ export function ProgressView({
         </ul>
       </section>
 
-      <section>
+      <section className="card">
+        <h2>{t(locale, "progress.counselorTitle")}</h2>
         {counselorNote ? (
           <>
             <p>
@@ -90,10 +92,12 @@ export function ProgressView({
         )}
       </section>
 
-      <section>
+      <section className="card">
+        <h2>{t(locale, "progress.writeTitle")}</h2>
         <form action={action}>
           <textarea
             name="body"
+            aria-label={t(locale, "progress.writeTitle")}
             maxLength={2000}
             placeholder={dailyPrompt(today, locale)}
           />
@@ -102,7 +106,8 @@ export function ProgressView({
         <p>{t(locale, "progress.private")}</p>
       </section>
 
-      <section>
+      <section className="card">
+        <h2>{t(locale, "progress.reflectionsTitle")}</h2>
         {reflections.length === 0 ? (
           <p>{t(locale, "progress.noReflections")}</p>
         ) : (
@@ -118,8 +123,9 @@ export function ProgressView({
       </section>
 
       {unlocked.length > 0 && (
-        <section>
-          <ul>
+        <section className="card">
+          <h2>{t(locale, "progress.achievementsTitle")}</h2>
+          <ul className="chips">
             {unlocked.map((id) => (
               <li key={id}>{achievementName(id, locale)}</li>
             ))}

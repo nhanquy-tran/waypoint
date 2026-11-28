@@ -1,7 +1,35 @@
 import { t, type CareerMap } from "@waypoint/shared";
 import { layoutSkillsMap } from "../lib/charts/skills-map";
+import { wrapLabel } from "../lib/charts/wrap-label";
 
-export function SkillsMap({ locale, map }: { locale: "en" | "vi"; map: CareerMap }) {
+const LINE_HEIGHT_EM = 1.15;
+
+// Multi-line SVG label, vertically centred on the parent text's y.
+function Lines({ text, x, maxChars }: { text: string; x: number; maxChars: number }) {
+  const lines = wrapLabel(text, maxChars);
+  const firstDy = -((lines.length - 1) * LINE_HEIGHT_EM) / 2;
+  return (
+    <>
+      {lines.map((line, index) => (
+        <tspan
+          key={index}
+          x={x}
+          dy={`${index === 0 ? firstDy : LINE_HEIGHT_EM}em`}
+        >
+          {line}
+        </tspan>
+      ))}
+    </>
+  );
+}
+
+export function SkillsMap({
+  locale,
+  map,
+}: {
+  locale: "en" | "vi";
+  map: CareerMap;
+}) {
   const layout = layoutSkillsMap(map);
   const themeById = new Map(layout.themes.map((theme) => [theme.id, theme]));
 
@@ -53,7 +81,7 @@ export function SkillsMap({ locale, map }: { locale: "en" | "vi"; map: CareerMap
           dominantBaseline="middle"
           className="skills-map-theme"
         >
-          {theme.title}
+          <Lines text={theme.title} x={theme.x} maxChars={16} />
         </text>
       ))}
 
@@ -61,16 +89,24 @@ export function SkillsMap({ locale, map }: { locale: "en" | "vi"; map: CareerMap
         <a
           key={skill.anchor}
           href={`#${skill.anchor}`}
-          className={skill.kind === "technical" ? "skills-map-skill-technical" : "skills-map-skill-soft"}
+          className={
+            skill.kind === "technical"
+              ? "skills-map-skill-technical"
+              : "skills-map-skill-soft"
+          }
         >
           <text
             x={skill.x}
             y={skill.y}
             textAnchor="middle"
             dominantBaseline="middle"
-            className={skill.kind === "technical" ? "skills-map-skill-technical" : "skills-map-skill-soft"}
+            className={
+              skill.kind === "technical"
+                ? "skills-map-skill-technical"
+                : "skills-map-skill-soft"
+            }
           >
-            {skill.name}
+            <Lines text={skill.name} x={skill.x} maxChars={14} />
           </text>
         </a>
       ))}

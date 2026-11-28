@@ -45,52 +45,101 @@ export function CareerMapView({
       <p>{map.summary}</p>
       {source === "rules" && <p>{t(locale, "careerMap.rulesNotice")}</p>}
 
-      <RadarChart locale={locale} studentShape={studentShape} themeShape={themeShape} />
-
-      <SkillsMap locale={locale} map={map} />
+      <div className="charts">
+        <figure>
+          <RadarChart
+            locale={locale}
+            studentShape={studentShape}
+            themeShape={themeShape}
+          />
+          <figcaption className="legend">
+            <span data-series="student">
+              {t(locale, "careerMap.legend.you")}
+            </span>
+            <span data-series="themes">
+              {t(locale, "careerMap.legend.themes")}
+            </span>
+          </figcaption>
+        </figure>
+        <figure>
+          <SkillsMap locale={locale} map={map} />
+          <figcaption className="legend">
+            <span data-series="technical">
+              {t(locale, "careerMap.technicalSkills")}
+            </span>
+            <span data-series="soft">{t(locale, "careerMap.softSkills")}</span>
+          </figcaption>
+        </figure>
+      </div>
 
       {themes.map((theme) => (
-        <section key={theme.id}>
+        <section key={theme.id} className="theme-card">
           <h2>
             {theme.rank}. {theme.title}
           </h2>
           <p>{theme.why}</p>
 
-          <h3>{t(locale, "careerMap.subjects")}</h3>
-          <ul>
-            {theme.subjects.map((subject) => (
-              <li key={subject}>{subject}</li>
-            ))}
-          </ul>
+          <div className="theme-lists">
+            <div>
+              <h3>{t(locale, "careerMap.subjects")}</h3>
+              <ul>
+                {theme.subjects.map((subject) => (
+                  <li key={subject}>{subject}</li>
+                ))}
+              </ul>
+            </div>
 
-          <h3>{t(locale, "careerMap.technicalSkills")}</h3>
-          <ul>
-            {theme.technicalSkills.map((skill, index) => (
-              <li key={skill} id={skillAnchor(theme.id, index)}>
-                {skill}
-              </li>
-            ))}
-          </ul>
+            <div>
+              <h3>{t(locale, "careerMap.technicalSkills")}</h3>
+              <ul>
+                {theme.technicalSkills.map((skill, index) => (
+                  <li key={skill} id={skillAnchor(theme.id, index)}>
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <h3>{t(locale, "careerMap.softSkills")}</h3>
-          <ul>
-            {theme.softSkills.map((skill, index) => (
-              <li key={skill} id={skillAnchor(theme.id, theme.technicalSkills.length + index)}>
-                {skill}
-              </li>
-            ))}
-          </ul>
+            <div>
+              <h3>{t(locale, "careerMap.softSkills")}</h3>
+              <ul>
+                {theme.softSkills.map((skill, index) => (
+                  <li
+                    key={skill}
+                    id={skillAnchor(
+                      theme.id,
+                      theme.technicalSkills.length + index,
+                    )}
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
       ))}
 
       <section>
-        {AXES.map((axis) => (
-          <div key={axis}>
-            <span>{t(locale, AXIS_LABELS[axis])}</span>
-            <span>{Math.round(studentShape[axis] * 100)}</span>
-            <span>{Math.round(themeShape[axis] * 100)}</span>
-          </div>
-        ))}
+        <h2>{t(locale, "careerMap.values.title")}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">{t(locale, "careerMap.legend.you")}</th>
+              <th scope="col">{t(locale, "careerMap.legend.themes")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {AXES.map((axis) => (
+              <tr key={axis}>
+                <th scope="row">{t(locale, AXIS_LABELS[axis])}</th>
+                <td>{Math.round(studentShape[axis] * 100)}</td>
+                <td>{Math.round(themeShape[axis] * 100)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section>
@@ -101,8 +150,13 @@ export function CareerMapView({
           <ul>
             {gaps.map(({ axis, gap }) => (
               <li key={axis}>
-                <span>{t(locale, AXIS_LABELS[axis])}</span>
-                <span>{Math.round(gap * 100)}</span>
+                <strong>{t(locale, AXIS_LABELS[axis])}</strong>{" "}
+                <span>
+                  {t(locale, "careerMap.gapPoints").replace(
+                    "{n}",
+                    String(Math.round(gap * 100)),
+                  )}
+                </span>
               </li>
             ))}
           </ul>

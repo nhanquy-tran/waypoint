@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { t } from "@waypoint/shared";
 import { ActivitiesList } from "@/components/activities-list";
 import { readFlash, resultRedirect } from "@/lib/actions/redirects";
 import { activityFormAction } from "@/lib/actions/student";
@@ -35,22 +36,30 @@ export default async function ActivitiesPage({
 
   const tabParam = typeof params.tab === "string" ? params.tab : "all";
   const tab: ActivityTab =
-    tabParam === "saved" || tabParam === "in_progress" || tabParam === "completed"
+    tabParam === "saved" ||
+    tabParam === "in_progress" ||
+    tabParam === "completed"
       ? tabParam
       : "all";
   const query = typeof params.query === "string" ? params.query : "";
 
-  const [activities, saved] = await Promise.all([repo.activities(), repo.saved()]);
+  const [activities, saved] = await Promise.all([
+    repo.activities(),
+    repo.saved(),
+  ]);
 
   return (
-    <ActivitiesList
-      locale={locale}
-      activities={activities.ok ? activities.value : []}
-      saved={saved.ok ? saved.value : {}}
-      tab={tab}
-      query={query}
-      action={changeActivity}
-      error={flash.error}
-    />
+    <>
+      <h1>{t(locale, "activities.title")}</h1>
+      <ActivitiesList
+        locale={locale}
+        activities={activities.ok ? activities.value : []}
+        saved={saved.ok ? saved.value : {}}
+        tab={tab}
+        query={query}
+        action={changeActivity}
+        error={flash.error}
+      />
+    </>
   );
 }

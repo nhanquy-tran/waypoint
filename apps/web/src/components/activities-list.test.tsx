@@ -84,4 +84,14 @@ describe("ActivitiesList", () => {
     expect(html).toContain('<select name="status"');
     expect(html).toContain(text("en", "activities.remove"));
   });
+
+  it("tabs are links that keep the search, and a search box is offered", () => {
+    const html = renderToStaticMarkup(
+      <ActivitiesList locale="en" activities={activities} saved={saved} tab="saved" query="club" />,
+    );
+    expect(html).toContain('href="/activities?tab=in_progress&amp;q=club"');
+    expect(html).toMatch(/<a[^>]*href="\/activities\?tab=saved&amp;q=club"[^>]*aria-current="page"/);
+    expect(html).toContain('name="q"');
+    expect(html).toContain('value="club"');
+  });
 });
