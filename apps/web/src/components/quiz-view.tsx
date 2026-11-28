@@ -66,6 +66,7 @@ function QuestionStep({
           <input
             type={question.kind === "multi" ? "checkbox" : "radio"}
             name="opt"
+            value={option.id}
             defaultChecked={chosen.includes(option.id)}
           />
           {option.label[locale]}
