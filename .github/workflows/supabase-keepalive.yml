@@ -27,7 +27,7 @@ jobs:
             exit 1
           fi
           # The pooler host depends on the project's region; try the Singapore hosts unless one is set.
-          hosts="${POOLER_HOST:-aws-0-ap-southeast-1.pooler.supabase.com aws-1-ap-southeast-1.pooler.supabase.com}"
+          hosts="${POOLER_HOST:-aws-1-ap-southeast-1.pooler.supabase.com aws-0-ap-southeast-1.pooler.supabase.com}"
           for host in $hosts; do
             if psql "host=$host port=5432 dbname=postgres user=postgres.$PROJECT_REF sslmode=require connect_timeout=15" \
                  -tAc "select 1 as alive"; then
